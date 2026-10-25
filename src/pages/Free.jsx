@@ -17,7 +17,7 @@ import {
 /* Edit these                                                          */
 /* ------------------------------------------------------------------ */
 const ZOOM_URL = "https://us02web.zoom.us/j/87302558829?pwd=LpC1qaoOdEQAWdYCSp9DLjdWuecEBs.1"; // Bhagavatam class link
-const JAPA_URL = "https://us02web.zoom.us/j/87302558829?pwd=LpC1qaoOdEQAWdYCSp9DLjdWuecEBs.1"; // Morning Japa joining link
+const JAPA_URL = "https://us02web.zoom.us/j/81954308510?pwd=XbxfwuwEZd7aFtL3FMZXvWC93uo9rI.1"; // Morning Japa joining link
 const YOUTUBE_URL = "https://www.youtube.com/@IYFSridhamMayapur"; // Youtube link
 
 /*
