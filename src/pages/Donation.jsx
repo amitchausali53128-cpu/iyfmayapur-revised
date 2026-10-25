@@ -419,9 +419,7 @@ export default function Donation(){
             <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#ead9ad] bg-[#fff9e9] p-3.5">
   <FiShield className="mt-0.5 shrink-0 text-[#a77920]" />
   <p className="text-xs leading-5 text-[#6d572c]">
-    <strong>Eligibility Notice:</strong> Donations through this page
-    are accepted only from Indian citizens holding an Indian passport.
-    International donors cannot donate through this page.
+    <strong>Eligibility Notice:</strong> Only Indian citizens / Indian passport holders can donate via this page.
   </p>
 </div>
 
