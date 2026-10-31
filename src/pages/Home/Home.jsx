@@ -22,6 +22,7 @@ import AnimatedCard from '../../assets/components/AnimatedCard.jsx';
 import AboutHero from "./AboutHero.jsx";
 import WhoWeAre from "./WhoWeAre.jsx";
 import BhagavatamFeature from "../../assets/Bhagavatam.jsx";
+import Japa from "./Japa.jsx";
 
 const lifeImages = [
   "img0.jpg",
@@ -135,7 +136,7 @@ export default function Home() {
 
       <BhagavatamFeature />
 
-
+      <Japa />
          <WhoWeAre />
         <motion.section
           className="home-pathways home-shell"

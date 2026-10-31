@@ -258,62 +258,7 @@ export default function Free() {
       </section>
 
       {/* ============================ MORNING JAPA (black) ============== */}
-      <section className="mx-auto w-[min(1100px,calc(100%-40px))] pt-20">
-        <motion.div
-          {...fadeUp()}
-          className="relative overflow-hidden rounded-3xl border border-orange-300/40 bg-[radial-gradient(circle_at_90%_0%,rgba(253,224,71,0.45),transparent_50%),linear-gradient(135deg,#c2410c,#f97316)] p-8 text-white shadow-[0_30px_60px_-30px_rgba(194,65,12,0.7)] sm:p-12"
-        >
-          <motion.div
-            animate={{ opacity: [0.3, 0.6, 0.3], scale: [1, 1.12, 1] }}
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -bottom-16 right-8 h-56 w-56 rounded-full bg-yellow-200/50 blur-[80px]"
-          />
-          <motion.div
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="pointer-events-none absolute -bottom-6 right-8 text-white/25"
-          >
-            <Sunrise size={170} strokeWidth={1.2} />
-          </motion.div>
-
-          <div className="relative z-10 max-w-2xl">
-            <p className="mb-4 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-orange-50 sm:text-xs">
-              <span className="block h-0.5 w-10 bg-white" />
-              Daily · Every morning
-            </p>
-
-            <h2 className={`${serif} text-4xl font-light leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl`}>
-              Join Every Morning
-              <br />
-              <span className="italic text-[#0a0a0f]">Japa</span>
-            </h2>
-
-            <div className="mt-6 inline-flex items-center gap-3 rounded-full border border-white/30 bg-[#0a0a0f] px-5 py-2.5">
-              <Clock3 size={18} className="text-orange-400" />
-              <span className="text-base font-semibold tracking-wide sm:text-lg">
-                4:30 am – 6:30 am
-              </span>
-            </div>
-
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-white sm:text-lg">
-              Begin your day in the calm of the brahma-muhūrta. Chant together
-              in a focused, supportive group and carry that peace through the
-              rest of your day.
-            </p>
-
-            <motion.a
-              href={JAPA_URL}
-              whileHover={{ scale: 1.05, boxShadow: "0 12px 35px rgba(249,115,22,0.55)" }}
-              whileTap={{ scale: 0.96 }}
-              className="mt-8 inline-flex items-center gap-2.5 rounded-full bg-[#0a0a0f] px-7 py-3.5 text-sm font-semibold tracking-wide text-white shadow-lg shadow-black/30"
-            >
-              <Sunrise size={18} />
-              Join Morning Japa
-              <ArrowRight size={16} />
-            </motion.a>
-          </div>
-        </motion.div>
-      </section>
+      
 
       {/* ============================ INFO CARDS (white) ================ */}
       <section className="mx-auto w-[min(1240px,calc(100%-40px))] pb-8 pt-20">
