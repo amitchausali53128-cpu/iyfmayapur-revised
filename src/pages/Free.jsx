@@ -95,137 +95,248 @@ const fadeUp = (delay = 0) => ({
 export default function Free() {
   return (
     <div className="overflow-x-hidden bg-white font-sans text-[#0a0a0f]">
-      {/* ============================== HERO (black) ==================== */}
-      <section className="relative isolate overflow-hidden bg-[radial-gradient(circle_at_85%_0%,rgba(37,99,235,0.55),transparent_45%),radial-gradient(circle_at_5%_100%,rgba(249,115,22,0.25),transparent_45%),linear-gradient(135deg,#020617,#0b1f5c)] px-5 pb-28 pt-20 text-white sm:px-8 md:pb-36 md:pt-28">
-        <motion.div
-          animate={{ opacity: [0.2, 0.4, 0.2], scale: [1, 1.15, 1] }}
-          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -right-20 -top-10 h-80 w-80 rounded-full bg-blue-600/40 blur-[110px]"
+      
+{/* ============================== HERO ============================== */}
+<section className="relative isolate min-h-[650px] overflow-hidden bg-[#020617] px-5 py-14 text-white sm:px-8 lg:min-h-[700px] lg:py-16">
+
+  {/* Background */}
+  <div
+    className="absolute inset-0 -z-10 bg-cover bg-center"
+    style={{ backgroundImage: "url('/image.png')" }}
+  />
+  <div className="absolute inset-0 -z-10 bg-[#020617]/75" />
+
+  {/* Ambient glow */}
+  <div className="absolute -right-20 top-10 -z-10 h-96 w-96 rounded-full bg-blue-600/30 blur-[120px]" />
+  <div className="absolute -bottom-20 left-0 -z-10 h-72 w-72 rounded-full bg-orange-500/20 blur-[110px]" />
+
+  {/* Floating particles */}
+  {particles.map((p, i) => (
+    <motion.span
+      key={i}
+      className={`absolute z-0 rounded-full ${p.color}`}
+      style={{
+        left: p.left,
+        top: p.top,
+        width: p.size,
+        height: p.size,
+      }}
+      animate={{
+        y: [0, -16, 0],
+        opacity: [0.2, 0.9, 0.2],
+        scale: [1, 1.5, 1],
+      }}
+      transition={{
+        duration: 3 + i * 0.3,
+        delay: p.delay,
+        repeat: Infinity,
+        ease: "easeInOut",
+      }}
+    />
+  ))}
+
+  <div className="relative z-10 mx-auto grid max-w-7xl items-start gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-4">
+
+    {/* LEFT CONTENT */}
+    <motion.div
+  initial={{ opacity: 0, y: 65 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{
+    duration: 1.1,
+    delay: 0.2,
+    ease: [0.22, 1, 0.36, 1],
+  }}
+  className="relative z-20 flex flex-col items-start text-left"
+>
+
+      {/* Schedule badge */}
+      <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-full border border-orange-500/50 bg-orange-500/10 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-orange-300 sm:text-xs">
+        <span>Free Sessions</span>
+        <span className="h-3 w-px bg-orange-300/50" />
+        <span>Monday – Saturday</span>
+        <span className="h-3 w-px bg-orange-300/50" />
+        <span>8:30 PM IST</span>
+      </div>
+
+      {/* Main heading */}
+      <motion.h1
+        initial={{ opacity: 0, y: 25 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.2 }}
+        className={`${serif} text-4xl font-light leading-[1.08] tracking-tight sm:text-5xl md:text-6xl lg:text-6xl`}
+      >
+        Śrīmad-Bhāgavatam
+        <br />
+        <span className="italic text-yellow-500">Class</span>
+      </motion.h1>
+
+      {/* Decorative divider */}
+      <div className="my-5 flex items-center gap-3">
+        <div className="h-px w-14 bg-blue-500" />
+        <div className="h-2 w-2 rotate-45 bg-orange-500" />
+        <div className="h-px w-14 bg-blue-500" />
+      </div>
+
+      {/* Intro */}
+      <p className="max-w-xl md:text-xl leading-relaxed text-white/80 sm:text-base">
+        ✦ Learn through the timeless commentaries and purports
+            of our previous Ācāryas, and discover the deeper
+            meaning of the Śrīmad-Bhāgavatam.
+      </p>
+      <p className="max-w-xl md:text-xl leading-relaxed text-white/80 sm:text-base">
+        ✦ Monday to Saturday, <strong>8:30 – 9:15 pm IST</strong>
+      </p>
+     
+      {/* Action buttons */}
+      <div className="mt-6 flex w-full flex-wrap items-center gap-3">
+
+        <motion.a
+          href={ZOOM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+          className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-orange-500 to-orange-400 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-500/30"
+        >
+          <Video size={17} />
+          Join on Zoom
+          <ArrowRight size={15} />
+        </motion.a>
+
+        <motion.a
+          href={YOUTUBE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+          className="inline-flex items-center gap-2 rounded-full border border-white/60 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white hover:text-[#0a0a0f]"
+        >
+          <Radio size={17} />
+          YouTube Channel
+          <ArrowRight size={15} />
+        </motion.a>
+
+      </div>
+
+      <p className="mt-5 text-xs font-medium tracking-wide text-orange-300">
+        ✦ Free • Live • Open to All Youths
+      </p>
+
+    </motion.div>
+
+
+    {/* RIGHT SIDE - FOUR FLOATING KRISHNA IMAGE CARDS */}
+<motion.div
+  initial={{ opacity: 0, x: 45, scale: 0.9 }}
+  animate={{ opacity: 1, x: 0, scale: 1 }}
+  transition={{ duration: 1.2, delay: 0.35, ease: "easeOut" }}
+  className="relative flex h-[400px] items-center justify-center sm:h-[520px] lg:h-[600px]"
+>
+  {/* Ambient glow */}
+  <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-500/30 blur-[100px] sm:h-[450px] sm:w-[450px]" />
+
+  <div className="absolute bottom-10 left-1/2 h-24 w-72 -translate-x-1/2 rounded-full bg-orange-500/20 blur-[70px]" />
+
+  {/* Decorative golden circle */}
+  <div className="absolute left-1/2 top-1/2 h-[310px] w-[310px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-yellow-400/20 sm:h-[440px] sm:w-[440px]" />
+
+  {/* Four image cards */}
+  <div className="relative z-10 grid w-full max-w-[480px] grid-cols-2 gap-4 px-5 sm:gap-6">
+
+    {/* Card 1 */}
+    <motion.div
+      animate={{ y: [0, -12, 0], rotate: [-4, -2, -4] }}
+      transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+      className="relative aspect-[4/5] overflow-hidden rounded-[28px] border border-yellow-400/40 bg-gradient-to-br from-blue-900/90 to-indigo-950/90 p-2 shadow-2xl shadow-blue-500/20"
+    >
+      <div className="flex h-full items-center justify-center overflow-hidden rounded-[21px] bg-white/5">
+        <img
+          src="/krishna-1.png"
+          alt="Lord Krishna"
+          className="h-full w-full object-cover drop-shadow-[0_10px_20px_rgba(250,204,21,0.2)]"
         />
-        <motion.div
-          animate={{ opacity: [0.15, 0.3, 0.15], scale: [1, 1.2, 1] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-orange-500/30 blur-[110px]"
+      </div>
+      
+    </motion.div>
+
+    {/* Card 2 */}
+    <motion.div
+      animate={{ y: [0, 12, 0], rotate: [4, 2, 4] }}
+      transition={{ duration: 5.5, delay: 0.5, repeat: Infinity, ease: "easeInOut" }}
+      className="relative mt-9 aspect-[4/5] overflow-hidden rounded-[28px] border border-orange-300/40 bg-gradient-to-br from-orange-950/90 to-[#3b160e] p-2 shadow-2xl shadow-orange-500/20 sm:mt-12"
+    >
+      <div className="flex h-full items-center justify-center overflow-hidden rounded-[21px] bg-white/5">
+        <img
+          src="/krishna-2.jpg"
+          alt="Lord Krishna"
+          className="h-full w-full object-cover drop-shadow-[0_10px_20px_rgba(251,146,60,0.25)]"
         />
+      </div>
+    </motion.div>
 
-        {particles.map((p, i) => (
-          <motion.span
-            key={i}
-            className={`absolute rounded-full ${p.color} shadow-[0_0_12px_currentColor]`}
-            style={{ left: p.left, top: p.top, width: p.size, height: p.size }}
-            animate={{ y: [0, -16, 0], opacity: [0.2, 0.95, 0.2], scale: [1, 1.5, 1] }}
-            transition={{
-              duration: 3 + i * 0.3,
-              delay: p.delay,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          />
-        ))}
-
-        <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center">
-          <motion.div
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="mb-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-full border border-orange-500/50 bg-orange-500/10 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-300 backdrop-blur sm:text-xs sm:tracking-[0.26em]"
-          >
-            <span>Free Sessions</span>
-            <span className="h-3 w-px bg-orange-300/50" />
-            <span>Monday to Saturday</span>
-            <span className="h-3 w-px bg-orange-300/50" />
-            <span>8:30 pm IST</span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 36 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.25 }}
-            className={`${serif} text-5xl font-light leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl`}
-          >
-            Śrīmad-Bhāgavatam
-            <br />
-            <span className="italic text-orange-500">Class</span>
-          </motion.h1>
-
-          <motion.div
-            initial={{ opacity: 0, scaleX: 0 }}
-            animate={{ opacity: 1, scaleX: 1 }}
-            transition={{ duration: 0.9, delay: 0.7 }}
-            className="my-6 flex items-center gap-3"
-          >
-            <div className="h-px w-16 bg-blue-500/70" />
-            <motion.div
-              animate={{ rotate: [45, 135, 45], scale: [1, 1.25, 1] }}
-              transition={{ duration: 3, repeat: Infinity }}
-              className="h-2 w-2 rotate-45 bg-orange-500"
-            />
-            <div className="h-px w-16 bg-blue-500/70" />
-          </motion.div>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.9 }}
-            className="max-w-xl text-base font-light leading-relaxed text-white/85 sm:text-lg"
-          >
-            A live, interactive evening class for youths who want real answers
-            and a calmer, more purposeful life.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 1.1 }}
-            className="mt-9 flex flex-wrap items-center justify-center gap-4"
-          >
-            <motion.a
-              href={ZOOM_URL}
-              whileHover={{ scale: 1.05, boxShadow: "0 12px 35px rgba(249,115,22,0.55)" }}
-              whileTap={{ scale: 0.96 }}
-              className={orangeButton}
-            >
-              <Video size={18} />
-              Join on Zoom
-              <motion.span
-                animate={{ x: [0, 5, 0] }}
-                transition={{ duration: 1.2, repeat: Infinity }}
-                className="inline-flex"
-              >
-                <ArrowRight size={16} />
-              </motion.span>
-            </motion.a>
-
-            <motion.a
-              href={YOUTUBE_URL}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.96 }}
-              className={outlineButton}
-            >
-              {/* <MessageCircle size={18} /> */}
-              
-              Subscribe to our YouTube Channel
-              <motion.span
-                animate={{ x: [0, 5, 0] }}
-                transition={{ duration: 1.2, repeat: Infinity }}
-                className="inline-flex"
-              >
-                <ArrowRight size={16} />
-              </motion.span>
-            </motion.a>
-          </motion.div>
-        </div>
-
-        <motion.div
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 1.5, delay: 0.8 }}
-          className="absolute bottom-0 left-0 h-1 w-full origin-left bg-linear-to-r from-blue-600 via-orange-500 to-blue-600"
+    {/* Card 3 */}
+    <motion.div
+      animate={{ y: [0, 12, 0], rotate: [-3, -1, -3] }}
+      transition={{ duration: 6, delay: 0.8, repeat: Infinity, ease: "easeInOut" }}
+      className="relative -mt-7 aspect-[4/5] overflow-hidden rounded-[28px] border border-orange-300/40 bg-gradient-to-br from-orange-950/90 to-amber-950/90 p-2 shadow-2xl shadow-orange-500/20 sm:-mt-10"
+    >
+      <div className="flex h-full items-center justify-center overflow-hidden rounded-[21px] bg-white/5">
+        <img
+          src="/krishna-3.jpg"
+          alt="Lord Krishna"
+          className="h-full w-full object-cover drop-shadow-[0_10px_20px_rgba(251,146,60,0.25)]"
         />
-      </section>
+      </div>
+      
+    </motion.div>
 
-      {/* ============================ SCHEDULE (white card) ============= */}
-      <section className="relative z-10 mx-auto -mt-10 w-[min(1100px,calc(100%-40px))]">
+    {/* Card 4 */}
+    <motion.div
+      animate={{ y: [0, -12, 0], rotate: [3, 1, 3] }}
+      transition={{ duration: 5.8, delay: 1, repeat: Infinity, ease: "easeInOut" }}
+      className="relative aspect-[4/5] overflow-hidden rounded-[28px] border border-yellow-400/40 bg-gradient-to-br from-blue-900/90 to-indigo-950/90 p-2 shadow-2xl shadow-blue-500/20"
+    >
+      <div className="flex h-full items-center justify-center overflow-hidden rounded-[21px] bg-white/5">
+        <img
+          src="/krishna-4.jpg"
+          alt="Lord Krishna"
+          className="h-full w-full object-cover drop-shadow-[0_10px_20px_rgba(250,204,21,0.2)]"
+        />
+      </div>
+    </motion.div>
+
+  </div>
+
+  {/* Floating decorative particles */}
+  <motion.div
+    animate={{ y: [0, -15, 0], opacity: [0.4, 1, 0.4] }}
+    transition={{ duration: 3, repeat: Infinity }}
+    className="absolute right-5 top-10 h-3 w-3 rounded-full bg-yellow-300 shadow-[0_0_20px_#facc15]"
+  />
+
+  <motion.div
+    animate={{ y: [0, 15, 0], opacity: [0.3, 1, 0.3] }}
+    transition={{ duration: 4, repeat: Infinity }}
+    className="absolute bottom-16 left-2 h-2 w-2 rounded-full bg-orange-400 shadow-[0_0_20px_#fb923c]"
+  />
+
+</motion.div>
+
+  </div>
+
+  {/* Bottom decorative line */}
+  <div className="absolute bottom-0 left-0 h-1 w-full bg-linear-to-r from-blue-600 via-orange-500 to-blue-600" />
+
+</section>
+
+
+      
+    </div>
+  );
+}
+
+{/* ============================ SCHEDULE (white card) ============= */}
+      {/* <section className="relative z-10 mx-auto -mt-10 w-[min(1100px,calc(100%-40px))]">
         <motion.div
           {...fadeUp()}
           className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_30px_60px_-25px_rgba(10,10,15,0.45)] md:grid-cols-3"
@@ -236,11 +347,10 @@ export default function Free() {
               className="flex items-center gap-4 px-6 py-6 not-first:border-t not-first:border-slate-200 md:not-first:border-l md:not-first:border-t-0"
             >
               <span
-                className={`grid h-12 w-12 flex-none place-items-center rounded-full text-white shadow-md ${
-                  tone === "orange"
+                className={`grid h-12 w-12 flex-none place-items-center rounded-full text-white shadow-md ${tone === "orange"
                     ? "bg-linear-to-br from-orange-500 to-orange-400 shadow-orange-500/30"
                     : "bg-linear-to-br from-blue-700 to-blue-500 shadow-blue-600/30"
-                }`}
+                  }`}
               >
                 <Icon size={20} />
               </span>
@@ -255,13 +365,13 @@ export default function Free() {
             </div>
           ))}
         </motion.div>
-      </section>
+      </section> */}
 
       {/* ============================ MORNING JAPA (black) ============== */}
-      
+
 
       {/* ============================ INFO CARDS (white) ================ */}
-      <section className="mx-auto w-[min(1240px,calc(100%-40px))] pb-8 pt-20">
+      {/* <section className="mx-auto w-[min(1240px,calc(100%-40px))] pb-8 pt-20">
         <motion.div {...fadeUp()} className="mb-12 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-orange-500">
             About the class
@@ -299,10 +409,10 @@ export default function Free() {
             </motion.article>
           ))}
         </div>
-      </section>
+      </section> */}
 
       {/* ============================ HIGHLIGHTS (blue band) ============ */}
-      <section className="mt-16 bg-[radial-gradient(circle_at_100%_0%,rgba(249,115,22,0.35),transparent_45%),linear-gradient(135deg,#1e3a8a,#2563eb)] py-16">
+      {/* <section className="mt-16 bg-[radial-gradient(circle_at_100%_0%,rgba(249,115,22,0.35),transparent_45%),linear-gradient(135deg,#1e3a8a,#2563eb)] py-16">
         <div className="mx-auto grid w-[min(1240px,calc(100%-40px))] gap-5 md:grid-cols-3">
           {highlights.map(({ title, text, icon: Icon }, index) => (
             <motion.div
@@ -318,10 +428,10 @@ export default function Free() {
             </motion.div>
           ))}
         </div>
-      </section>
+      </section> */}
 
       {/* ============================== CLOSING (black) ================= */}
-      <section className="grid justify-items-center gap-3.5 bg-[radial-gradient(circle_at_50%_0%,rgba(249,115,22,0.35),transparent_55%),linear-gradient(180deg,#0a0a0f,#000)] px-6 py-24 text-center text-white">
+      {/* <section className="grid justify-items-center gap-3.5 bg-[radial-gradient(circle_at_50%_0%,rgba(249,115,22,0.35),transparent_55%),linear-gradient(180deg,#0a0a0f,#000)] px-6 py-24 text-center text-white">
         <div className="text-2xl text-orange-500">✦</div>
         <p className="text-xs font-semibold uppercase tracking-[0.28em] text-orange-400">
           Your day, well spent
@@ -356,7 +466,4 @@ export default function Free() {
         <span className="mt-6 text-3xl text-white/80" style={{ fontFamily: "Caveat, cursive" }}>
           Hare Krishna
         </span>
-      </section>
-    </div>
-  );
-}
+      </section> */}
