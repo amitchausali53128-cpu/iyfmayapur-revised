@@ -12,6 +12,13 @@ import {
   Users,
   Video,
 } from "lucide-react";
+import { cloudinaryAsset } from "../lib/cloudinary";
+
+const heroBg = cloudinaryAsset("image.png");
+const krishna1 = cloudinaryAsset("krishna-1.png");
+const krishna2 = cloudinaryAsset("krishna-2.jpg");
+const krishna3 = cloudinaryAsset("krishna-3.jpg");
+const krishna4 = cloudinaryAsset("krishna-4.jpg");
 
 /* ------------------------------------------------------------------ */
 /* Edit these                                                          */
@@ -102,7 +109,7 @@ export default function Free() {
   {/* Background */}
   <div
     className="absolute inset-0 -z-10 bg-cover bg-center"
-    style={{ backgroundImage: "url('/image.png')" }}
+    style={{ backgroundImage: `url("${heroBg}")` }}
   />
   <div className="absolute inset-0 -z-10 bg-[#020617]/75" />
 
@@ -251,7 +258,7 @@ export default function Free() {
     >
       <div className="flex h-full items-center justify-center overflow-hidden rounded-[21px] bg-white/5">
         <img
-          src="/krishna-1.png"
+          src={krishna1}
           alt="Lord Krishna"
           className="h-full w-full object-cover drop-shadow-[0_10px_20px_rgba(250,204,21,0.2)]"
         />
@@ -267,7 +274,7 @@ export default function Free() {
     >
       <div className="flex h-full items-center justify-center overflow-hidden rounded-[21px] bg-white/5">
         <img
-          src="/krishna-2.jpg"
+          src={krishna2}
           alt="Lord Krishna"
           className="h-full w-full object-cover drop-shadow-[0_10px_20px_rgba(251,146,60,0.25)]"
         />
@@ -282,7 +289,7 @@ export default function Free() {
     >
       <div className="flex h-full items-center justify-center overflow-hidden rounded-[21px] bg-white/5">
         <img
-          src="/krishna-3.jpg"
+          src={krishna3}
           alt="Lord Krishna"
           className="h-full w-full object-cover drop-shadow-[0_10px_20px_rgba(251,146,60,0.25)]"
         />
@@ -298,7 +305,7 @@ export default function Free() {
     >
       <div className="flex h-full items-center justify-center overflow-hidden rounded-[21px] bg-white/5">
         <img
-          src="/krishna-4.jpg"
+          src={krishna4}
           alt="Lord Krishna"
           className="h-full w-full object-cover drop-shadow-[0_10px_20px_rgba(250,204,21,0.2)]"
         />
