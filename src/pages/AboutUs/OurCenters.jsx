@@ -2,15 +2,20 @@ import React from "react";
 import { motion } from "motion/react";
 import { cloudinaryAsset } from "../../lib/cloudinary";
 
-const centerImage = cloudinaryAsset("assets/OurBase/Img1.jpg");
-
+import ShantipurImage from "../../assets/OurBase/Shantipur.jpg";
+import Koladwipa from "../../assets/OurBase/Koladwipa.jpg";
+import Mayapur from "../../assets/OurBase/Mayapur.jpeg";
+import simantadwipa from "../../assets/OurBase/Simantadwipa.jpg";
+import shantiniketan from "../../assets/OurBase/Shantiniketan.jpg";
+import brihadMridanda from "../../assets/OurBase/BrhadMridanga.jpg";
+ 
 const centers = [
-  { name: "Mayapur Base", location: "NIT Durgapur", image: centerImage },
-  { name: "Shantipur Base", location: "NIT Silchar", image: centerImage },
-  { name: "Bolpur Shantiniketan Base", location: "Bolpur", image: centerImage },
-  { name: "Brihad Mrdanga Base", location: "Bardhaman", image: centerImage },
-  { name: "Simantadwipa Base", location: "Phuljohor, BCREC", image: centerImage },
-  { name: "Koladwipa Base", location: "IIIT Kalyani", image: centerImage },
+  { name: "Mayapur Base", location: "NIT Durgapur", image: Mayapur },
+  { name: "Shantipur Base", location: "NIT Silchar", image: ShantipurImage },
+  { name: "Bolpur Shantiniketan Base", location: "Bolpur", image: shantiniketan },
+  { name: "Brihad Mrdanga Base", location: "Bardhaman", image: brihadMridanda },
+  { name: "Simantadwipa Base", location: "Phuljohor, BCREC", image: simantadwipa },
+  { name: "Koladwipa Base", location: "IIIT Kalyani", image: Koladwipa },
 ];
 
 const decorations = [
@@ -274,7 +279,7 @@ const DifferentCenters = () => {
   const movingCenters = [...centers, ...centers];
 
   return (
-    <section className="relative overflow-hidden bg-[#faf7f0] py-24">
+    <section id="our-centers" className="relative overflow-hidden bg-[#faf7f0] py-24">
       {decorations.map((item, index) => (
         <Decoration key={`${item.type}-${index}`} item={item} index={index} />
       ))}

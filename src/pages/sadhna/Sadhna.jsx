@@ -238,7 +238,7 @@ export default function Sadhna() {
         })
       );
 
-      let reportText = `🦚 *Sadhana Report (${formatDate(shareStartDate)} to ${formatDate(shareEndDate)})* 🦚\n\n`;
+      let reportText = `🦚 *Sadhana Report (${formatDate(shareStartDate)} to ${formatDate(shareEndDate)})* 🦚\nName : *${username}*\n\n`;
 
       results.forEach(({ date, data }) => {
         reportText += `📅 *Date: ${formatDate(date)}*\n`;
@@ -429,7 +429,7 @@ export default function Sadhna() {
             className="inline-flex w-full items-center justify-center gap-2 rounded border border-blue-400/50 bg-blue-400/10 px-4 py-3 text-sm font-semibold text-orange-300 transition duration-300 hover:bg-blue-200 hover:text-emerald-950"
           >
             <Share2 size={16} />
-            + Connect to Admin
+            + Connect to a Mentor
           </button>
           </div>
         </div>

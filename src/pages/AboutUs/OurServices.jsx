@@ -1,54 +1,61 @@
 import React from "react";
 import { motion } from "motion/react";
+import lodgingImage from "../../assets/services/Lodging.jpg"
+import prasadam from "../../assets/services/Prasadam.jpeg"
+import counselling from "../../assets/services/Counselling.jpg"
+import festivals from "../../assets/services/Festivals.jpg"
+import bookDistribution from "../../assets/services/BookDistribution.jpg"
+import valueSkillTraining from "../../assets/services/ValueSkillTraining.jpg"
+import spiritualEducation from "../../assets/services/SpiritualEducation.jpeg"
 
 const services = [
   {
     number: "01",
     title: "Youth Spiritual Lodging",
     description: "A safe and spiritual home for youth visiting Mayapur.",
-    image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Hare_krishna_devote.jpg",
+    image: lodgingImage,
     gradient: "from-orange-400 to-amber-600",
   },
   {
     number: "02",
     title: "Youth Spiritual Food",
     description: "Pure, healthy and sattvic food for body and soul.",
-    image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Prasadam_thali.jpg",
+    image: prasadam,
     gradient: "from-emerald-400 to-teal-700",
   },
   {
     number: "03",
     title: "Youth Counselling",
     description: "Guidance for a happier, purposeful life.",
-    image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=85",
+    image: counselling,
     gradient: "from-fuchsia-400 to-purple-700",
   },
   {
     number: "04",
     title: "Youth Festivals",
     description: "Celebrating devotion, culture and unity.",
-    image: "https://i1.sndcdn.com/artworks-RMRDP8tzqfbFlYeB-7KOHcA-t500x500.jpg",
+    image: festivals,
     gradient: "from-violet-500 to-indigo-700",
   },
   {
     number: "05",
     title: "Youth Gita Distribution",
     description: "Sharing the wisdom of Bhagavad Gita with the world.",
-    image: "https://iskconnews.org/media/images/2018/05-May/bk3.jpg",
+    image: bookDistribution,
     gradient: "from-sky-400 to-blue-700",
   },
   {
     number: "06",
     title: "Value Skills Training",
     description: "Managerial, leadership, lingual skills, cooking, driving and more.",
-    image: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=85",
+    image: valueSkillTraining,
     gradient: "from-teal-400 to-cyan-700",
   },
   {
     number: "07",
     title: "Youth Spiritual Education",
     description: "Bhagavad Gita & Srimad Bhagavatam courses.",
-    image: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=900&q=85",
+    image: spiritualEducation,
     gradient: "from-amber-400 to-orange-700",
   },
 ];

@@ -117,7 +117,7 @@ export default function Inspiration() {
         <motion.div
           initial={{ opacity: 0, x: -150 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: false, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
           className="relative z-10 text-center md:text-left"
         >
@@ -157,7 +157,7 @@ export default function Inspiration() {
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
-          viewport={{ once: false, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 1.2, ease: "easeOut" }}
           className="relative h-[260px] w-full md:h-[360px] md:w-[420px] lg:h-[450px] lg:w-[500px]"
         >
@@ -176,7 +176,7 @@ export default function Inspiration() {
             alt="JPS Maharaj"
             initial={{ opacity: 0, x: 180, scale: 0.92 }}
             whileInView={{ opacity: 1, x: 0, scale: 1 }}
-            viewport={{ once: false, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.3 }}
             transition={{
               duration: 1.1,
               ease: [0.22, 1, 0.36, 1],

@@ -2,15 +2,22 @@ import { useState } from 'react'
 import { cloudinaryAsset } from "../../lib/cloudinary";
 
 const centerImage = cloudinaryAsset("sample.jpg");
+import ShantipurImage from "../../assets/OurBase/Shantipur.jpg";
+import Koladwipa from "../../assets/OurBase/Koladwipa.jpg";
+import Mayapur from "../../assets/OurBase/Mayapur.jpeg";
+import simantadwipa from "../../assets/OurBase/Simantadwipa.jpg";
+import shantiniketan from "../../assets/OurBase/Shantiniketan.jpg";
+import brihadMridanda from "../../assets/OurBase/BrhadMridanga.jpg";
+
 import './map.css'
 
 const centers = [
-    { name: 'Mayapur Base', place: 'NIT Durgapur', address: 'NIT Durgapur, West Bengal', contact: '+91 70475 82554', position: 'map-marker--mayapur', crop: 'center' },
-    { name: 'Shantipur Base', place: 'NIT Silchar', address: 'NIT Silchar, Assam', contact: '+91 75868 70952', position: 'map-marker--kolkata', crop: '35% center' },
-    { name: 'Bolpur Shantiniketan Base', place: 'Bolpur', address: 'Bolpur, West Bengal', contact: '+91 70470 51551', position: 'map-marker--nadia', crop: '65% center' },
-    { name: 'Brihad Mrdanga Base', place: 'Bardhaman', address: 'Bardhaman, West Bengal', contact: '+91 70475 82554', position: 'map-marker--prerna', crop: '20% center' },
-    { name: 'Simantadwipa Base', place: 'Phuljohor, BCREC', address: 'Phuljohor, BCREC, West Bengal', contact: '+91 70475 82554', position: 'map-marker--students', crop: '80% center' },
-    { name: 'Koladwipa Base', place: 'IIIT Kalyani', address: 'IIIT Kalyani, West Bengal', contact: '+91 78119 04445', position: 'map-marker--vedic', crop: '50% center' },
+    { name: 'Mayapur Base', place: 'NIT Durgapur', address: 'NIT Durgapur, West Bengal', contact: '+91 70475 82554', position: 'map-marker--mayapur', crop: 'center', image: Mayapur },
+    { name: 'Shantipur Base', place: 'NIT Silchar', address: 'NIT Silchar, Assam', contact: '+91 75868 70952', position: 'map-marker--kolkata', crop: '35% center', image: ShantipurImage },
+    { name: 'Bolpur Shantiniketan Base', place: 'Bolpur', address: 'Bolpur, West Bengal', contact: '+91 70470 51551', position: 'map-marker--nadia', crop: '65% center', image: shantiniketan },
+    { name: 'Brihad Mrdanga Base', place: 'Bardhaman', address: 'Bardhaman, West Bengal', contact: '+91 70475 82554', position: 'map-marker--prerna', crop: '20% center', image: brihadMridanda },
+    { name: 'Simantadwipa Base', place: 'Phuljohor, BCREC', address: 'Phuljohor, BCREC, West Bengal', contact: '+91 70475 82554', position: 'map-marker--students', crop: '80% center', image: simantadwipa },
+    { name: 'Koladwipa Base', place: 'IIIT Kalyani', address: 'IIIT Kalyani, West Bengal', contact: '+91 78119 04445', position: 'map-marker--vedic', crop: '50% center', image: Koladwipa },
 ]
 
 export default function Map() {
@@ -50,7 +57,7 @@ export default function Map() {
                         >
                             <span className="map-marker__pulse" />
                             <span className="map-marker__balloon">
-                                <img src={centerImage} alt="" style={{ objectPosition: center.crop }} />
+                                <img src={center.image} alt="" style={{ objectPosition: center.crop }} />
                                 <strong>{center.name}</strong>
                             </span>
                             <span className="map-marker__dot">{index + 1}</span>
@@ -65,7 +72,7 @@ export default function Map() {
                     <aside className="map-drawer" aria-label={`${activeCenter.name} details`}>
                         <button className="map-drawer__close" onClick={closeDrawer} aria-label="Close center details">×</button>
                         <div className="map-detail__image-wrap">
-                            <img src={centerImage} alt={`${activeCenter.name} community`} style={{ objectPosition: activeCenter.crop }} />
+                            <img src={activeCenter.image} alt={`${activeCenter.name} community`} style={{ objectPosition: activeCenter.crop }} />
                             <span className="map-detail__tag">IYF COMMUNITY</span>
                         </div>
                         <div className="map-detail__body">
