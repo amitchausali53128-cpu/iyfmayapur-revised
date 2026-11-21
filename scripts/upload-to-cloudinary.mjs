@@ -9,6 +9,7 @@ const projectRoot = path.resolve(__dirname, '..');
 const sourceDirectories = [
   { directory: path.join(projectRoot, 'public'), prefix: '' },
   { directory: path.join(projectRoot, 'src', 'assets'), prefix: 'assets' },
+  { directory: path.join(projectRoot, 'src', 'pages', 'AboutUs'), prefix: 'AboutUs' },
 ];
 const targetFolder = 'mayapur/mayapur';
 
@@ -29,7 +30,7 @@ cloudinary.config({
   api_key: apiKey,
   api_secret: apiSecret,
   secure: true,
-  timeout: 120000,
+  timeout: 300000,
 });
 
 function getFilesRecursively(directory) {
@@ -49,45 +50,52 @@ function getFilesRecursively(directory) {
   return files;
 }
 
-function getSourcePath(filePath, prefix) {
-  const sourcePath = prefix
-    ? path.relative(path.join(projectRoot, 'src', 'assets'), filePath).split(path.sep).join('/')
-    : path.relative(path.join(projectRoot, 'public'), filePath).split(path.sep).join('/');
-
-  return prefix ? `${prefix}/${sourcePath}` : sourcePath;
+function getSourcePath(filePath, prefix, baseDir) {
+  const relativeFromBase = path.relative(baseDir, filePath).split(path.sep).join('/');
+  return prefix ? `${prefix}/${relativeFromBase}` : relativeFromBase;
 }
 
-async function uploadFile(filePath, prefix) {
-  const relativePath = getSourcePath(filePath, prefix);
+async function uploadFile(filePath, prefix, baseDir) {
+  const relativePath = getSourcePath(filePath, prefix, baseDir);
   const publicIdWithoutExtension = relativePath.replace(/\.[^/.]+$/, '');
   const publicId = `${targetFolder}/${publicIdWithoutExtension}`;
+  const isVideo = /\.(mp4|webm|mov|ogg|m4v|avi)$/i.test(filePath);
+  const resourceType = isVideo ? 'video' : 'image';
 
-  await cloudinary.uploader.upload(filePath, {
-    public_id: publicId,
-    resource_type: 'image',
-    overwrite: true,
-    invalidate: true,
-  });
+  if (isVideo) {
+    await cloudinary.uploader.upload_large(filePath, {
+      public_id: publicId,
+      resource_type: 'video',
+      overwrite: true,
+      invalidate: true,
+      chunk_size: 6000000,
+    });
+  } else {
+    await cloudinary.uploader.upload(filePath, {
+      public_id: publicId,
+      resource_type: 'image',
+      overwrite: true,
+      invalidate: true,
+    });
+  }
 
-  console.log(`Uploaded: ${relativePath} -> ${publicId}`);
+  console.log(`Uploaded (${resourceType}): ${relativePath} -> ${publicId}`);
 }
 
 async function main() {
   const files = sourceDirectories.flatMap(({ directory, prefix }) => {
     if (!fs.existsSync(directory)) {
-      console.error(`Image directory not found: ${directory}`);
-      process.exitCode = 1;
       return [];
     }
 
     return getFilesRecursively(directory)
-      .filter((file) => /\.(png|jpe?g|webp|gif|svg|avif|bmp)$/i.test(file))
+      .filter((file) => /\.(png|jpe?g|webp|gif|svg|avif|bmp|mp4|webm|mov|ogg|m4v|avi)$/i.test(file))
       .filter((file) => path.basename(file).toLowerCase() !== 'temple.webp')
-      .map((file) => ({ file, prefix }));
+      .map((file) => ({ file, prefix, baseDir: directory }));
   });
 
   if (!files.length) {
-    console.warn('No image files found in configured image directories');
+    console.warn('No media files found in configured directories');
     return;
   }
 
@@ -95,12 +103,12 @@ async function main() {
 
   let failedUploads = 0;
 
-  for (const { file, prefix } of files) {
+  for (const { file, prefix, baseDir } of files) {
     try {
-      await uploadFile(file, prefix);
+      await uploadFile(file, prefix, baseDir);
     } catch (error) {
       failedUploads += 1;
-      console.error(`Failed to upload ${getSourcePath(file, prefix)}`);
+      console.error(`Failed to upload ${getSourcePath(file, prefix, baseDir)}`);
       console.error(error.message || error);
     }
   }

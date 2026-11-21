@@ -25,6 +25,11 @@ export function cloudinaryAsset(path, options = {}) {
     return `/${normalizedPath}`;
   }
 
+  const isVideo =
+    options.resourceType === "video" ||
+    /\.(mp4|webm|mov|ogg|m4v|avi)$/i.test(normalizedPath);
+  const resourceType = isVideo ? "video" : (options.resourceType || "image");
+
   const folder = normalizeAssetPath(options.folder ?? DEFAULT_FOLDER);
   const relativePath = normalizedPath === folder ? "" : normalizedPath;
   const withoutExtension = relativePath.replace(/\.[^/.]+$/, "");
@@ -39,8 +44,9 @@ export function cloudinaryAsset(path, options = {}) {
   ].filter(Boolean);
 
   const transformSegment = transforms.length ? `${transforms.join(",")}/` : "";
+  const extension = isVideo ? (options.format ? `.${options.format}` : (normalizedPath.match(/\.[^/.]+$/)?.[0] || ".mp4")) : "";
 
-  return `https://res.cloudinary.com/${cloudName}/image/upload/${transformSegment}${publicId}`;
+  return `https://res.cloudinary.com/${cloudName}/${resourceType}/upload/${transformSegment}${publicId}${extension}`;
 }
 
 export function cloudinaryUrl(path, config = {}) {

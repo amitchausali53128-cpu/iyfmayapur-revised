@@ -6,8 +6,7 @@ const Img1 = cloudinaryAsset("assets/OurTeam/Img1.png");
 const Img2 = cloudinaryAsset("assets/OurTeam/Img2.png");
 const Img3 = cloudinaryAsset("assets/OurTeam/Img3.png");
 const Img4 = cloudinaryAsset("assets/OurTeam/Img4.png");
-// const Img5 = cloudinaryAsset("assets/OurTeam/Img5.png");
-import Img5 from "../../assets/OurTeam/HGIGP.png";
+const Img5 = cloudinaryAsset("assets/OurTeam/HGIGP.png");
 const Img6 = cloudinaryAsset("assets/OurTeam/Img6.png");
 
 const team=[

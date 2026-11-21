@@ -2,12 +2,12 @@ import React from "react";
 import { motion } from "motion/react";
 import { cloudinaryAsset } from "../../lib/cloudinary";
 
-import ShantipurImage from "../../assets/OurBase/Shantipur.jpg";
-import Koladwipa from "../../assets/OurBase/Koladwipa.jpg";
-import Mayapur from "../../assets/OurBase/Mayapur.jpeg";
-import simantadwipa from "../../assets/OurBase/Simantadwipa.jpg";
-import shantiniketan from "../../assets/OurBase/Shantiniketan.jpg";
-import brihadMridanda from "../../assets/OurBase/BrhadMridanga.jpg";
+const ShantipurImage = cloudinaryAsset("assets/OurBase/Shantipur.jpg");
+const Koladwipa = cloudinaryAsset("assets/OurBase/Koladwipa.jpg");
+const Mayapur = cloudinaryAsset("assets/OurBase/Mayapur.jpeg");
+const simantadwipa = cloudinaryAsset("assets/OurBase/Simantadwipa.jpg");
+const shantiniketan = cloudinaryAsset("assets/OurBase/Shantiniketan.jpg");
+const brihadMridanda = cloudinaryAsset("assets/OurBase/BrhadMridanga.jpg");
  
 const centers = [
   { name: "Mayapur Base", location: "NIT Durgapur", image: Mayapur },

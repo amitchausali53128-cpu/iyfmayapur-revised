@@ -1,7 +1,9 @@
 
 import { ArrowRight, Clock3, Sunrise } from "lucide-react";
 import { motion } from "motion/react";
-import japaImage from "../../assets/japa.png";
+import { cloudinaryAsset } from "../../lib/cloudinary";
+
+const japaImage = cloudinaryAsset("assets/japa.png");
 
 export default function Japa() {
   const JAPA_URL =

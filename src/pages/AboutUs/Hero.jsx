@@ -1,8 +1,10 @@
 import { motion } from "motion/react";
-import heroVideo from "./heroVideo.mp4";
-import kirtanImg from "./heroimages/IMG-20260328-WA0012.jpg";
-import festivalImg from "./heroimages/part1 2026-11-04 at 17.34.09.jpeg";
-import wisdomImg from "./heroimages/Part2 2026-11-04 at 17.34.04.jpeg";
+import { cloudinaryAsset } from "../../lib/cloudinary";
+
+const heroVideo = cloudinaryAsset("AboutUs/heroVideo.mp4");
+const kirtanImg = cloudinaryAsset("AboutUs/heroimages/IMG-20260328-WA0012.jpg");
+const festivalImg = cloudinaryAsset("AboutUs/heroimages/part1 2026-11-04 at 17.34.09.jpeg");
+const wisdomImg = cloudinaryAsset("AboutUs/heroimages/Part2 2026-11-04 at 17.34.04.jpeg");
 
 export default function Hero() {
   const handleExploreCenters = () => {

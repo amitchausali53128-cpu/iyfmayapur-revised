@@ -1,12 +1,14 @@
 import React from "react";
 import { motion } from "motion/react";
-import lodgingImage from "../../assets/services/Lodging.jpg"
-import prasadam from "../../assets/services/Prasadam.jpeg"
-import counselling from "../../assets/services/Counselling.jpg"
-import festivals from "../../assets/services/Festivals.jpg"
-import bookDistribution from "../../assets/services/BookDistribution.jpg"
-import valueSkillTraining from "../../assets/services/ValueSkillTraining.jpg"
-import spiritualEducation from "../../assets/services/SpiritualEducation.jpeg"
+import { cloudinaryAsset } from "../../lib/cloudinary";
+
+const lodgingImage = cloudinaryAsset("assets/services/Lodging.jpg");
+const prasadam = cloudinaryAsset("assets/services/Prasadam.jpeg");
+const counselling = cloudinaryAsset("assets/services/Counselling.jpg");
+const festivals = cloudinaryAsset("assets/services/Festivals.jpg");
+const bookDistribution = cloudinaryAsset("assets/services/BookDistribution.jpg");
+const valueSkillTraining = cloudinaryAsset("assets/services/ValueSkillTraining.jpg");
+const spiritualEducation = cloudinaryAsset("assets/services/SpiritualEducation.jpeg");
 
 const services = [
   {

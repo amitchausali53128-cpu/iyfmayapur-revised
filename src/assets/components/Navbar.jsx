@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { cloudinaryAsset } from "../../lib/cloudinary";
 import { NavLink, useNavigate } from "react-router-dom";
-import { events } from '../../data/events.js';
 import { LogOut } from "lucide-react";
 
 const MENU_ITEMS = [
@@ -21,7 +20,6 @@ export default function Navbar() {
   const [isVisible, setIsVisible] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(localStorage.getItem("token")));
   const navigate = useNavigate();
-  const hasLiveEvent = events.some((event) => event.category.toLowerCase().includes('camp'));
 
   useEffect(() => {
     const syncAuth = () => setIsAuthenticated(Boolean(localStorage.getItem("token")));
@@ -115,22 +113,9 @@ export default function Navbar() {
             >
               {({ isActive }) => (
                 <>
-                  {item.name === 'Events' ? (
-                    <span className="relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-amber-200/70 bg-gradient-to-r from-amber-100/80 via-orange-50 to-emerald-100/80 px-2.5 py-1 shadow-[0_0_18px_rgba(245,158,11,0.12)]">
-                      <span className="relative z-10 font-medium">{item.name}</span>
-                      <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/90 to-transparent opacity-80 animate-[shimmer_2.8s_ease-in-out_infinite]" />
-                      {hasLiveEvent && (
-                        <span className="relative inline-flex h-2.5 w-2.5 items-center justify-center">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.9)]" />
-                        </span>
-                      )}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-2">
-                      {item.name}
-                    </span>
-                  )}
+                  <span className="inline-flex items-center gap-2">
+                    {item.name}
+                  </span>
 
                   {/* Active Page Indicator */}
                   {isActive && (
@@ -196,12 +181,6 @@ export default function Navbar() {
         onClick={() => setMenuOpen((prev) => !prev)}
         className="sm:hidden relative p-2 text-gray-800 focus:outline-none"
       >
-        {hasLiveEvent && (
-          <span className="absolute -right-0.5 -top-0.5 inline-flex h-3 w-3 items-center justify-center">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.9)]" />
-          </span>
-        )}
         <div className="w-6 h-5 flex flex-col justify-between">
           <span
             className={`h-0.5 w-full bg-current rounded transition-transform duration-300 ${menuOpen ? "rotate-45 translate-y-2" : ""
@@ -242,19 +221,7 @@ export default function Navbar() {
                 >
                   {({ isActive }) => (
                     <>
-                      {item.name === 'Events' ? (
-                        <span className="inline-flex items-center gap-2">
-                          <span>{item.name}</span>
-                          {hasLiveEvent && (
-                            <span className="relative inline-flex h-2.5 w-2.5 items-center justify-center">
-                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.9)]" />
-                            </span>
-                          )}
-                        </span>
-                      ) : (
-                        <span>{item.name}</span>
-                      )}
+                      <span>{item.name}</span>
                       {isActive && (
                         <span className="text-amber-500 text-xs">✦</span>
                       )}

@@ -1,35 +1,29 @@
-import { useEffect, useState } from 'react'
+import { useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { FiArrowRight, FiCalendar, FiMapPin } from 'react-icons/fi'
-import { motion } from 'motion/react'
+import { FiCalendar, FiMapPin, FiImage, FiCheck, FiArrowRight, FiClock } from 'react-icons/fi'
+import { motion, AnimatePresence } from 'motion/react'
 import { events } from '../data/events.js'
-
-const campStartTime = new Date('2026-10-16T00:00:00+05:30').getTime()
-
-function getTimeLeft(targetTime) {
-  const difference = Math.max(targetTime - Date.now(), 0)
-
-  return {
-    days: Math.floor(difference / 86400000),
-    hours: Math.floor((difference / 3600000) % 24),
-    minutes: Math.floor((difference / 60000) % 60),
-    seconds: Math.floor((difference / 1000) % 60),
-  }
-}
+import PuriCampGallery from '../assets/components/PuriCampGallery.jsx'
 
 export default function Events() {
-  const featuredSlug = 'alumni-camp-jagannath-puri-2026'
-  const featuredEvent = events.find((event) => event.slug === featuredSlug)
-  const otherEvents = events.filter((event) => event.slug !== featuredSlug)
-  const [timeLeft, setTimeLeft] = useState(getTimeLeft(campStartTime))
+  // Default selected event is Puri Camp so its photos are displayed when selected
+  const [selectedSlug, setSelectedSlug] = useState('alumni-camp-jagannath-puri-2026')
+  const detailsRef = useRef(null)
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setTimeLeft(getTimeLeft(campStartTime)), 1000)
-    return () => window.clearInterval(timer)
-  }, [])
+  const selectedEvent = events.find((e) => e.slug === selectedSlug) || events[0]
+
+  const handleSelectEvent = (slug) => {
+    setSelectedSlug(slug)
+    if (detailsRef.current) {
+      detailsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#fffaf2] text-[#252116]">
+      {/* ====================================================
+          PAGE HEADER
+          ==================================================== */}
       <section className="relative isolate overflow-hidden bg-[#1f3b2d] px-5 py-20 text-white sm:py-28">
         <div className="absolute -left-20 top-4 -z-10 h-72 w-72 rounded-full bg-[#e9a23b]/25 blur-3xl" />
         <div className="absolute -right-20 bottom-0 -z-10 h-80 w-80 rounded-full bg-[#9fc66b]/20 blur-3xl" />
@@ -37,134 +31,219 @@ export default function Events() {
           <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold tracking-wide text-[#f9d995] backdrop-blur">
             Gather • Grow • Celebrate
           </span>
-          <h1 className="mt-6 max-w-3xl text-4xl font-black leading-tight sm:text-6xl lg:text-7xl">
-            Experiences that stay with you.
+          <h1 className="mt-6 max-w-3xl text-4xl font-black leading-tight sm:text-6xl lg:text-7xl font-serif">
+            Camps & Gatherings
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-7 text-white/75 sm:text-lg">
-            Join IYF Mayapur for uplifting festivals, practical seminars, camps and spiritual journeys created especially for youth.
+            Cherished spiritual retreats, youth festivals, and devotee associations organized by IYF Mayapur. Select any camp below to explore its memories.
           </p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
-        <div className="mb-10 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#b66d24]">What’s happening</p>
-            <h2 className="mt-2 text-3xl font-black sm:text-4xl">Upcoming event spotlight</h2>
-          </div>
-          <p className="max-w-md text-sm leading-6 text-stone-600">Showing one exclusive upcoming event right now, like an upcoming contest highlight.</p>
-        </div>
-
-        {featuredEvent && (
-          <Link
-            to={`/events/${featuredEvent.slug}`}
-            className="group block overflow-hidden rounded-[2rem] border border-[#e9dfcd] bg-white shadow-[0_22px_55px_rgba(75,55,24,0.12)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_62px_rgba(75,55,24,0.18)] focus:outline-none focus:ring-4 focus:ring-[#d99a43]/30"
-            aria-label={`View details for ${featuredEvent.title}`}
-          >
-            <div className="grid md:grid-cols-[1.1fr_1fr]">
-              <div className="relative min-h-[280px] overflow-hidden sm:min-h-[360px]">
-                <img src={featuredEvent.image} alt={featuredEvent.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" fetchPriority="high" decoding="async" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
-                <span className="absolute left-5 top-5 rounded-full bg-[#fffaf2]/95 px-3 py-1.5 text-xs font-black uppercase tracking-wider text-[#805019] shadow-sm">
-                  Upcoming Exclusive
-                </span>
-              </div>
-
-              <div className="flex flex-col justify-between p-6 sm:p-8">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#b66d24]">{featuredEvent.category}</p>
-                  <h3 className="mt-3 text-3xl font-black leading-tight transition group-hover:text-[#a85e19] sm:text-4xl">{featuredEvent.title}</h3>
-                  <p className="mt-4 leading-7 text-stone-600">{featuredEvent.summary}</p>
-                </div>
-
-                <div className="mt-6">
-                  <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-stone-500">
-                    <span className="flex items-center gap-2"><FiCalendar className="text-[#b66d24]" />{featuredEvent.date}</span>
-                    <span className="flex items-center gap-2"><FiMapPin className="text-[#b66d24]" />{featuredEvent.location}</span>
-                  </div>
-
-                  <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-[#f0e1bb] bg-[#fffaf2] p-3 shadow-sm sm:p-4">
-                    <div>
-                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#8b6338]">Starts in</p>
-                    </div>
-                    <div className="flex items-center gap-2 text-[#1f2a25]">
-                      {[
-                        { label: 'Days', value: timeLeft.days },
-                        { label: 'Hours', value: String(timeLeft.hours).padStart(2, '0') },
-                        { label: 'Min', value: String(timeLeft.minutes).padStart(2, '0') },
-                        { label: 'Sec', value: String(timeLeft.seconds).padStart(2, '0') },
-                      ].map((unit) => (
-                        <div key={unit.label} className="min-w-[58px] rounded-xl bg-white px-2 py-2 text-center shadow-sm">
-                          <div className="text-lg font-black">{unit.value}</div>
-                          <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#8b6338]">{unit.label}</div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#276244] px-5 py-3 font-bold text-white transition group-hover:bg-[#1d5037]">
-                    View upcoming event <FiArrowRight className="transition group-hover:translate-x-1" />
-                  </div>
-                </div>
-              </div>
+      {/* ====================================================
+          MAIN CONTENT AREA
+          ==================================================== */}
+      <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20 space-y-16">
+        {/* ==================================================
+            1. ALL CAMPS IN CARDS
+            ================================================== */}
+        <section>
+          <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#b66d24]">Our Archives</p>
+              <h2 className="mt-2 text-3xl font-black sm:text-4xl font-serif">Select a Camp</h2>
             </div>
-          </Link>
-        )}
+            <p className="max-w-md text-sm leading-6 text-stone-600">
+              Click on <strong className="text-amber-800">Puri Camp</strong> to view its photo highlights gallery below.
+            </p>
+          </div>
 
-        {!!otherEvents.length && (
-          <div className="mt-14">
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#b66d24]">More events</p>
-            <h3 className="mt-2 text-2xl font-black sm:text-3xl">Also explore</h3>
-            <div className="mt-7 grid gap-7 md:grid-cols-2">
-              {otherEvents.map((event, index) => (
+          {/* Cards Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {events.map((event) => {
+              const isSelected = selectedSlug === event.slug
+              const isPuriCamp = event.slug === 'alumni-camp-jagannath-puri-2026'
+
+              return (
                 <motion.div
                   key={event.slug}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.45, delay: index * 0.08 }}
+                  whileHover={{ y: -6 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => handleSelectEvent(event.slug)}
+                  className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-white border cursor-pointer transition-all duration-300 ${
+                    isSelected
+                      ? 'border-amber-500 ring-2 ring-amber-500/70 shadow-xl bg-amber-50/15'
+                      : 'border-[#e9dfcd] shadow-sm hover:shadow-md hover:border-amber-300'
+                  }`}
                 >
-                  <motion.div
-                    whileHover={{
-                      y: -12,
-                      rotate: index % 2 === 0 ? -1.5 : 1.5,
-                      scale: 1.02,
-                      boxShadow: '0 22px 50px rgba(75,55,24,0.18)',
-                    }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-                  >
-                    <Link
-                      to={`/events/${event.slug}`}
-                      className="group block overflow-hidden rounded-[1.75rem] border border-[#e9dfcd] bg-white shadow-[0_18px_45px_rgba(75,55,24,0.08)] focus:outline-none focus:ring-4 focus:ring-[#d99a43]/30"
-                      aria-label={`View details for ${event.title}`}
-                    >
-                      <div className="relative h-64 overflow-hidden">
-                        <img src={event.image} alt={event.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" decoding="async" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                        <span className="absolute left-5 top-5 rounded-full bg-[#fffaf2]/95 px-3 py-1.5 text-xs font-bold text-[#805019] shadow-sm">
-                          {event.category}
+                  {/* Image Container */}
+                  <div className="relative aspect-[16/10] overflow-hidden bg-stone-900/10">
+                    <img
+                      src={event.image}
+                      alt={event.title}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+
+                    {/* Category Pill */}
+                    <span className="absolute left-3 top-3 rounded-full bg-[#fffaf2]/95 px-2.5 py-1 text-[11px] font-bold text-[#805019] shadow-sm">
+                      {event.category}
+                    </span>
+
+                    {/* Photo Badge for Puri Camp */}
+                    {isPuriCamp && (
+                      <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-600 text-white px-2.5 py-1 text-[11px] font-bold shadow-md">
+                        <FiImage size={12} /> 11 Photos
+                      </span>
+                    )}
+
+                    {/* Selected Badge */}
+                    {isSelected && (
+                      <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white text-xs font-semibold drop-shadow">
+                        <span className="inline-flex items-center gap-1 text-amber-300">
+                          <FiCheck size={14} /> Selected
                         </span>
+                        <span className="text-[11px] opacity-80">Viewing below ↓</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Card Body */}
+                  <div className="flex flex-col flex-1 p-5 justify-between">
+                    <div>
+                      <h3 className={`text-lg font-bold font-serif leading-snug transition-colors ${
+                        isSelected ? 'text-amber-900 font-extrabold' : 'text-stone-900 group-hover:text-amber-800'
+                      }`}>
+                        {event.title}
+                      </h3>
+                      <p className="mt-2 text-xs text-stone-600 line-clamp-2 leading-relaxed">
+                        {event.summary}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+                      <span className="flex items-center gap-1 truncate">
+                        <FiMapPin className="text-[#b66d24] shrink-0" />
+                        <span className="truncate">{event.location}</span>
+                      </span>
+                      <span className={`font-semibold shrink-0 ml-2 ${
+                        isPuriCamp ? 'text-amber-700 underline font-bold' : 'text-stone-400'
+                      }`}>
+                        {isPuriCamp ? 'View Photos' : 'Details'}
+                      </span>
+                    </div>
+                  </div>
+                </motion.div>
+              )
+            })}
+          </div>
+        </section>
+
+        {/* ==================================================
+            2. SELECTED CAMP VIEW & HIGHLIGHTS
+            ================================================== */}
+        <section ref={detailsRef} id="selected-camp-view" className="scroll-mt-24">
+          <AnimatePresence mode="wait">
+            {selectedSlug === 'alumni-camp-jagannath-puri-2026' ? (
+              /* PURI CAMP SELECTED: PHOTO HIGHLIGHTS GALLERY */
+              <motion.div
+                key="puri-camp-highlights"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.4 }}
+                className="rounded-3xl border border-amber-300/80 bg-gradient-to-b from-white via-[#fffdfa] to-amber-50/20 p-6 sm:p-10 shadow-md"
+              >
+                <PuriCampGallery showHeader={true} />
+
+                <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-amber-200/60">
+                  <p className="text-sm text-stone-600">
+                    Want to read the schedule and details of this alumni retreat?
+                  </p>
+                  <Link
+                    to="/events/alumni-camp-jagannath-puri-2026"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#276244] hover:bg-[#1d5037] text-white px-5 py-2.5 text-sm font-bold shadow-md transition"
+                  >
+                    <span>View Full Camp Details</span>
+                    <FiArrowRight />
+                  </Link>
+                </div>
+              </motion.div>
+            ) : (
+              /* OTHER CAMPS SELECTED: DETAILS & SUMMARY */
+              <motion.div
+                key={selectedEvent.slug}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.4 }}
+                className="rounded-3xl border border-stone-200/90 bg-white p-6 sm:p-10 shadow-sm"
+              >
+                <div className="grid md:grid-cols-12 gap-8 items-start">
+                  <div className="md:col-span-5 aspect-[16/11] rounded-2xl overflow-hidden bg-stone-900/10 shadow-md">
+                    <img
+                      src={selectedEvent.image}
+                      alt={selectedEvent.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+
+                  <div className="md:col-span-7 flex flex-col justify-between">
+                    <div>
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-800 text-[11px] font-semibold uppercase tracking-[0.2em] mb-3">
+                        <span>✦</span> {selectedEvent.category} <span>✦</span>
+                      </div>
+                      <h3 className="text-2xl sm:text-3xl font-black font-serif text-stone-900">
+                        {selectedEvent.title}
+                      </h3>
+                      <p className="mt-3 text-stone-600 leading-relaxed text-sm sm:text-base">
+                        {selectedEvent.description}
+                      </p>
+
+                      <div className="mt-5 flex flex-wrap gap-4 text-xs sm:text-sm font-medium text-stone-600">
+                        <span className="flex items-center gap-1.5"><FiCalendar className="text-[#b66d24]" /> {selectedEvent.date}</span>
+                        <span className="flex items-center gap-1.5"><FiMapPin className="text-[#b66d24]" /> {selectedEvent.location}</span>
+                        <span className="flex items-center gap-1.5"><FiClock className="text-[#b66d24]" /> {selectedEvent.duration}</span>
                       </div>
 
-                      <div className="p-6 sm:p-7">
-                        <h3 className="text-2xl font-extrabold transition group-hover:text-[#a85e19]">{event.title}</h3>
-                        <p className="mt-3 line-clamp-2 leading-7 text-stone-600">{event.summary}</p>
-                        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-stone-500">
-                          <span className="flex items-center gap-2"><FiCalendar className="text-[#b66d24]" />{event.date}</span>
-                          <span className="flex items-center gap-2"><FiMapPin className="text-[#b66d24]" />{event.location}</span>
+                      {/* Highlights */}
+                      {!!selectedEvent.highlights?.length && (
+                        <div className="mt-6 pt-5 border-t border-stone-100">
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-amber-800 mb-3">
+                            Key Program Features:
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedEvent.highlights.map((h) => (
+                              <span key={h} className="text-xs bg-stone-50 border border-stone-200 px-3 py-1.5 rounded-lg text-stone-700">
+                                ✦ {h}
+                              </span>
+                            ))}
+                          </div>
                         </div>
-                        <div className="mt-6 flex items-center gap-2 font-bold text-[#1f6345]">
-                          View details <FiArrowRight className="transition group-hover:translate-x-1" />
-                        </div>
-                      </div>
-                    </Link>
-                  </motion.div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
+                      )}
+                    </div>
+
+                    <div className="mt-8 pt-5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-4">
+                      <p className="text-xs text-stone-500">
+                        Photos for this event will be archived soon.
+                      </p>
+                      <button
+                        onClick={() => handleSelectEvent('alumni-camp-jagannath-puri-2026')}
+                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-800 hover:text-amber-900 bg-amber-100/70 hover:bg-amber-100 px-4 py-2 rounded-xl border border-amber-300 transition cursor-pointer"
+                      >
+                        <FiImage size={14} />
+                        <span>View Puri Camp Photos</span>
+                        <FiArrowRight size={13} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </section>
+      </div>
     </div>
   )
 }
