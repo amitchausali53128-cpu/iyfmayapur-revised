@@ -7,7 +7,7 @@ const japaImage = cloudinaryAsset("assets/japa.png");
 
 export default function Japa() {
   const JAPA_URL =
-    "https://us02web.zoom.us/j/81954308510?pwd=XbxfwuwEZd7aFtL3FMZXvWC93uo9rI.1";
+    "https://forms.gle/jiXtykwBY1Hev4ARA";
 
   const mantra = [
     "Hare Krishna","Hare Krishna",
@@ -93,7 +93,7 @@ export default function Japa() {
               className="mt-8 inline-flex items-center gap-2.5 rounded-full bg-orange-400 px-7 py-3.5 text-sm font-semibold tracking-wide text-black shadow-lg shadow-black/30"
             >
               <Sunrise size={18} />
-              Join Morning Japa
+              Get the Link
               <ArrowRight size={16} />
             </motion.a>
           </div>
