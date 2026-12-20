@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { cloudinaryAsset } from "../../lib/cloudinary";
 import ClockPicker from "./components/ClockPicker";
@@ -19,6 +19,9 @@ import {
   Share2,
   X,
   LoaderCircle,
+  MessageCircle,
+  ExternalLink,
+  Unlink,
 } from "lucide-react";
 
 import {
@@ -29,10 +32,14 @@ import {
   updateSadhana,
   getAllAdmins,
   connectToAdmin,
-  getMyConnectedAdmins
+  getMyConnectedAdmins,
+  getTelegramLink,
+  linkTelegramUsername,
+  generateTelegramLinkToken,
+  unlinkTelegram,
 } from "./services/sadhanaApi";
 
-const avatar = cloudinaryAsset("avatar.png");
+const defaultAvatar = cloudinaryAsset("avatar.png");
 /* ------------------------------------------------------------------ */
 /* Shared tailwind strings (constants, not CSS classes)                */
 /* ------------------------------------------------------------------ */
@@ -62,6 +69,15 @@ const getStoredUserName = () => {
     return parsed?.name || "User";
   } catch {
     return "User";
+  }
+};
+
+const getStoredUserAvatar = () => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("user"));
+    return parsed?.avatar || defaultAvatar;
+  } catch {
+    return defaultAvatar;
   }
 };
 
@@ -199,6 +215,39 @@ export default function Sadhna() {
 
   /* ---------------------------- connectToAdmin --------------------------- */
   const [showConnectModal, setShowConnectModal] = useState(false);
+
+  /* ---------------------------- linkTelegram ---------------------------- */
+  const [showTelegramModal, setShowTelegramModal] = useState(false);
+  const [telegramLinked, setTelegramLinked] = useState(false);
+  const [telegramDisplay, setTelegramDisplay] = useState(null);
+  const [telegramBotUsername, setTelegramBotUsername] = useState(
+    (import.meta.env.VITE_TELEGRAM_BOT_USERNAME || "").replace(/^@/, "")
+  );
+
+  const handleTelegramUpdated = useCallback((isLinked, nextDisplay, nextBot) => {
+    setTelegramLinked(Boolean(isLinked));
+    setTelegramDisplay(nextDisplay || null);
+    if (nextBot) setTelegramBotUsername(String(nextBot).replace(/^@/, ""));
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    getTelegramLink()
+      .then((res) => {
+        if (!active) return;
+        setTelegramLinked(Boolean(res.linked));
+        setTelegramDisplay(res.displayUsername || null);
+        if (res.botUsername) {
+          setTelegramBotUsername(res.botUsername);
+        }
+      })
+      .catch(() => {
+        // Ignore if user isn't logged in or backend hasn't synced yet
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   
   /* ---------------------------- sharing --------------------------- */
   const [showShareModal, setShowShareModal] = useState(false);
@@ -378,8 +427,9 @@ export default function Sadhna() {
         <div className="relative space-y-7">
           <div className="flex items-center gap-3.5 border-b border-white/10 pb-6">
             <img
-              src={avatar}
+              src={getStoredUserAvatar()}
               alt={username}
+              referrerPolicy="no-referrer"
               className="h-14 w-14 rounded-full object-cover ring-2 ring-orange-500/70 ring-offset-2 ring-offset-[#123b5d]"
             />
             <div className="min-w-0">
@@ -432,6 +482,18 @@ export default function Sadhna() {
             + Connect to a Mentor
           </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setShowTelegramModal(true)}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-sky-400/50 bg-sky-500/15 px-4 py-3 text-sm font-semibold text-sky-200 transition duration-300 hover:bg-sky-400 hover:text-slate-950"
+          >
+            <MessageCircle size={16} />
+            <span>{telegramLinked ? "Telegram Linked" : "Link Telegram"}</span>
+            {telegramLinked && (
+              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+            )}
+          </button>
         </div>
 
         <div className="relative mt-8 hidden border-t border-white/10 pt-6 text-center lg:block">
@@ -685,6 +747,18 @@ export default function Sadhna() {
         {showConnectModal && (
           <ConnectModal setShowConnectModal={setShowConnectModal} />
           )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showTelegramModal && (
+          <TelegramLinkModal
+            initialLinked={telegramLinked}
+            initialDisplayUsername={telegramDisplay}
+            initialBotUsername={telegramBotUsername}
+            onClose={() => setShowTelegramModal(false)}
+            onUpdated={handleTelegramUpdated}
+          />
+        )}
       </AnimatePresence>
     </div>
   );
@@ -942,6 +1016,336 @@ function ConnectModal({ setShowConnectModal }) {
               )}
             </motion.div>
           </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Link Telegram modal                                                 */
+/* ------------------------------------------------------------------ */
+function TelegramLinkModal({
+  initialLinked,
+  initialDisplayUsername,
+  initialBotUsername,
+  onClose,
+  onUpdated,
+}) {
+  const [usernameInput, setUsernameInput] = useState(
+    initialDisplayUsername || ""
+  );
+  const [isLinked, setIsLinked] = useState(Boolean(initialLinked));
+  const [chatConnected, setChatConnected] = useState(false);
+  const [linkedUsername, setLinkedUsername] = useState(
+    initialDisplayUsername || null
+  );
+  const [botUsername, setBotUsername] = useState(initialBotUsername || "");
+  const [linkToken, setLinkToken] = useState(null);
+  const [deepLink, setDeepLink] = useState(null);
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [generatingToken, setGeneratingToken] = useState(false);
+  const [unlinking, setUnlinking] = useState(false);
+  const [statusMsg, setStatusMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getTelegramLink()
+      .then((res) => {
+        if (!active) return;
+        const display = res.displayUsername || null;
+        setIsLinked(Boolean(res.linked));
+        setChatConnected(Boolean(res.chatConnected));
+        setLinkedUsername(display);
+        setUsernameInput(display || "");
+        if (res.botUsername) setBotUsername(res.botUsername);
+        setLinkToken(res.linkToken || null);
+        setDeepLink(res.deepLink || null);
+        onUpdated(Boolean(res.linked), display, res.botUsername || "");
+      })
+      .catch((err) => {
+        if (!active) return;
+        setErrorMsg(
+          err.message || "Please sign in again to manage your Telegram link."
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [onUpdated]);
+
+  const handleSaveUsername = async (e) => {
+    e.preventDefault();
+    if (saving || unlinking || generatingToken) return;
+
+    try {
+      setSaving(true);
+      setErrorMsg("");
+      setStatusMsg("");
+      const res = await linkTelegramUsername(usernameInput);
+      const display = res.displayUsername || `@${res.telegramUsername}`;
+      setIsLinked(true);
+      setChatConnected(Boolean(res.chatConnected));
+      setLinkedUsername(display);
+      setUsernameInput(display);
+      if (res.botUsername) setBotUsername(res.botUsername);
+      setStatusMsg(res.message || "Telegram username linked successfully.");
+      onUpdated(true, display, res.botUsername || "");
+    } catch (err) {
+      setErrorMsg(err.message || "Unable to link Telegram username.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleGenerateToken = async () => {
+    if (saving || unlinking || generatingToken) return;
+    try {
+      setGeneratingToken(true);
+      setErrorMsg("");
+      setStatusMsg("");
+      const res = await generateTelegramLinkToken();
+      setLinkToken(res.linkToken || null);
+      setDeepLink(res.deepLink || null);
+      if (res.botUsername) setBotUsername(res.botUsername);
+      setStatusMsg(
+        "Connect link ready! Open Telegram and press Start to link automatically."
+      );
+    } catch (err) {
+      setErrorMsg(err.message || "Unable to generate Telegram link.");
+    } finally {
+      setGeneratingToken(false);
+    }
+  };
+
+  const handleUnlink = async () => {
+    if (saving || unlinking || generatingToken) return;
+    try {
+      setUnlinking(true);
+      setErrorMsg("");
+      setStatusMsg("");
+      const res = await unlinkTelegram();
+      setIsLinked(false);
+      setChatConnected(false);
+      setLinkedUsername(null);
+      setUsernameInput("");
+      setLinkToken(null);
+      setDeepLink(null);
+      setStatusMsg(res.message || "Telegram account unlinked.");
+      onUpdated(false, null, botUsername);
+    } catch (err) {
+      setErrorMsg(err.message || "Unable to unlink Telegram account.");
+    } finally {
+      setUnlinking(false);
+    }
+  };
+
+  const cleanBot = String(botUsername || "").replace(/^@/, "");
+  const telegramBotUrl = cleanBot ? `https://t.me/${cleanBot}` : null;
+
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center p-4">
+      <motion.button
+        type="button"
+        aria-label="Close link Telegram dialog"
+        onClick={onClose}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="absolute inset-0 bg-[#071b2c]/70 backdrop-blur-md"
+      />
+
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        initial={{ opacity: 0, y: 24, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 24, scale: 0.97 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className="relative max-h-[92vh] w-full max-w-md space-y-5 overflow-y-auto rounded-[26px] border border-sky-500/35 bg-white/95 p-7 shadow-[0_50px_100px_-30px_rgba(7,27,44,0.35)]"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-slate-900/10 text-[#123b5d] transition duration-300 hover:rotate-90 hover:bg-[#123b5d] hover:text-white"
+        >
+          <X size={16} />
+        </button>
+
+        <div className="text-center">
+          <div className="mx-auto mb-2 grid h-11 w-11 place-items-center rounded-full bg-sky-50 text-sky-600">
+            <MessageCircle size={22} />
+          </div>
+          <p className="mb-1 text-[11px] uppercase tracking-[0.28em] text-sky-700">
+            Telegram Sadhna Assistant
+          </p>
+          <h3 className={`${serif} text-3xl font-normal text-[#123b5d]`}>
+            Link Telegram
+          </h3>
+        </div>
+
+        <p className="text-center text-xs leading-relaxed text-slate-500">
+          Link your Telegram account so our AI assistant can update, summarize,
+          and share your Sadhna directly on Telegram without logging in here.
+          Only linked users will receive replies from the bot.
+        </p>
+
+        {loading ? (
+          <div className="flex items-center justify-center gap-2 py-6 text-sm text-slate-500">
+            <LoaderCircle size={18} className="animate-spin text-sky-600" />
+            Checking Telegram link...
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {isLinked && (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-800">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
+                  <span>
+                    Linked:{" "}
+                    <strong>
+                      {linkedUsername || (chatConnected ? "Connected via Telegram" : "Active")}
+                    </strong>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleUnlink}
+                  disabled={unlinking}
+                  className="inline-flex items-center gap-1 rounded-full border border-emerald-700/20 bg-white px-2.5 py-1 text-[11px] font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                >
+                  <Unlink size={12} />
+                  {unlinking ? "Unlinking..." : "Unlink"}
+                </button>
+              </div>
+            )}
+
+            {statusMsg && (
+              <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+                <CheckCircle2 size={15} />
+                {statusMsg}
+              </div>
+            )}
+
+            {errorMsg && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                {errorMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveUsername} className="space-y-3">
+              <div>
+                <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                  Option 1 · Telegram Username
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={usernameInput}
+                    onChange={(e) => setUsernameInput(e.target.value)}
+                    placeholder="@your_username"
+                    required
+                    className={`${fieldBase} px-3.5 py-2.5`}
+                  />
+                  <button
+                    type="submit"
+                    disabled={saving || unlinking}
+                    className={`${goldButton} shrink-0 px-5! py-2.5!`}
+                  >
+                    {saving ? "Saving..." : linkedUsername ? "Update" : "Link"}
+                  </button>
+                </div>
+                <p className="mt-1.5 text-[11px] text-slate-400">
+                  Enter your Telegram @username, then message the bot.
+                </p>
+              </div>
+            </form>
+
+            <div className="rounded-xl border border-sky-900/10 bg-[#eff8ff] p-3.5 text-xs text-slate-600 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-semibold text-[#123b5d]">
+                  Option 2 · One-Click Link (No username needed)
+                </p>
+                <button
+                  type="button"
+                  onClick={handleGenerateToken}
+                  disabled={generatingToken}
+                  className="rounded-full border border-sky-600/30 bg-white px-3 py-1 text-[11px] font-semibold text-sky-700 transition hover:bg-sky-600 hover:text-white disabled:opacity-50"
+                >
+                  {generatingToken
+                    ? "Generating..."
+                    : linkToken
+                      ? "Refresh Link"
+                      : "Generate Link"}
+                </button>
+              </div>
+
+              {linkToken && (
+                <div className="space-y-2 rounded-lg border border-sky-200 bg-white p-2.5 text-[11px]">
+                  {deepLink && (
+                    <a
+                      href={deepLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-sky-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-700"
+                    >
+                      <ExternalLink size={14} />
+                      Connect in Telegram (@{cleanBot})
+                    </a>
+                  )}
+                  <p className="text-slate-500">
+                    Or send this command to{" "}
+                    <strong>{cleanBot ? `@${cleanBot}` : "the Sadhna bot"}</strong>:
+                  </p>
+                  <code className="block select-all rounded bg-slate-100 px-2.5 py-1.5 font-mono text-[11px] text-slate-800">
+                    /start {linkToken}
+                  </code>
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-xl border border-sky-900/10 bg-slate-50 p-3 text-xs text-slate-600">
+              <p className="mb-1 font-semibold text-[#123b5d]">
+                Try messaging the AI bot on Telegram:
+              </p>
+              <ul className="space-y-1 text-[11px] text-slate-500">
+                <li>• &ldquo;Woke up at 4:30 am, chanted 16 rounds&rdquo;</li>
+                <li>• &ldquo;Read Bhagavad Gita for 30 mins today&rdquo;</li>
+                <li>• &ldquo;Share my sadhna report for the last 3 days&rdquo;</li>
+                <li>• &ldquo;Show my average score this week&rdquo;</li>
+              </ul>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+              {telegramBotUrl && isLinked && (
+                <a
+                  href={telegramBotUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mr-auto inline-flex items-center gap-1.5 rounded-full border border-sky-600/30 bg-sky-50 px-4 py-2.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-600 hover:text-white"
+                >
+                  <ExternalLink size={14} />
+                  Open Telegram Bot
+                </a>
+              )}
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full border border-slate-900/15 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+      </motion.div>
+    </div>
   );
 }
 

@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { motion } from "motion/react";
 import { Eye, EyeOff, Lock, Mail, LoaderCircle, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import TempImg from "../../assets/Temple.webp";
+import GoogleSignInButton from "./components/GoogleSignInButton";
 
 const apiUrl = import.meta.env.VITE_SADHNA_API_URL || "http://localhost:4000";
 
@@ -23,6 +24,29 @@ export default function Auth() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const completeSignIn = useCallback(
+    (data) => {
+      localStorage.setItem("token", data.token);
+      localStorage.setItem(
+        "user",
+        JSON.stringify({
+          name: data.user.name,
+          email: data.user.email,
+          role: data.user.role,
+          id: data.user.id,
+          avatar: data.user.avatar || null,
+        }),
+      );
+      window.dispatchEvent(new Event("auth-change"));
+      if (data.user.role === "admin") {
+        navigate("/admin/dashboard", { replace: true });
+      } else {
+        navigate("/sadhna", { replace: true });
+      }
+    },
+    [navigate],
+  );
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (loading) return;
@@ -42,21 +66,7 @@ export default function Auth() {
         throw new Error(data.message || "Login failed. Please check your details.");
       }
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem(
-        "user",
-        JSON.stringify({
-          name: data.user.name,
-          email: data.user.email,
-          role: data.user.role,
-          id: data.user.id,
-        }),
-      );
-      window.dispatchEvent(new Event("auth-change"));
-      if(data.user.role === "admin") {
-        navigate("/admin/dashboard", { replace: true });
-      }else
-      navigate("/sadhna", { replace: true });
+      completeSignIn(data);
     } catch (submitError) {
       console.error("Login error:", submitError);
       setError(submitError.message || "Unable to connect to the server. Please try again.");
@@ -195,6 +205,24 @@ export default function Auth() {
                 {loading ? <LoaderCircle size={18} className="animate-spin" /> : <ArrowRight size={18} />}
                 {loading ? "Entering..." : "Enter Sadhana"}
               </button>
+
+              <div className="my-5 flex items-center gap-3">
+                <div className="h-px flex-1 bg-[#123047]/15" />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#123047]/50">
+                  Or continue with
+                </span>
+                <div className="h-px flex-1 bg-[#123047]/15" />
+              </div>
+
+              <GoogleSignInButton
+                apiUrl={apiUrl}
+                disabled={loading}
+                onSuccess={(data) => {
+                  setError("");
+                  completeSignIn(data);
+                }}
+                onError={(msg) => setError(msg)}
+              />
             </form>
           </motion.div>
         </div>

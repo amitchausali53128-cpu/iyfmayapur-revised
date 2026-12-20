@@ -83,4 +83,31 @@ export const connectToAdmin = async (adminId, studentIds) => {
 //get my connected admins
 export const getMyConnectedAdmins = async (userId) => {
   return apiRequest(`/api/user/myadmins/${userId}`);
-}
+};
+
+// Get linked Telegram details for current user
+export const getTelegramLink = async () => {
+  return apiRequest("/api/user/telegram");
+};
+
+// Link or update Telegram username for current user
+export const linkTelegramUsername = async (telegramUsername) => {
+  return apiRequest("/api/user/telegram", {
+    method: "PUT",
+    body: JSON.stringify({ telegramUsername }),
+  });
+};
+
+// Generate one-time Telegram deep-link token for current user
+export const generateTelegramLinkToken = async () => {
+  return apiRequest("/api/user/telegram/link-token", {
+    method: "POST",
+  });
+};
+
+// Unlink Telegram account for current user
+export const unlinkTelegram = async () => {
+  return apiRequest("/api/user/telegram", {
+    method: "DELETE",
+  });
+};
