@@ -1,9 +1,11 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'motion/react'
 import Navbar from './assets/components/Navbar.jsx'
 import Footer from './assets/components/Footer.jsx'
 import PageTransition from './assets/components/PageTransition.jsx'
+import { GlobalLoader, PageLoader } from './assets/components/SpiritualLoader.jsx'
+import { markAppMounted } from './lib/loadingManager'
 
 const Home = lazy(() => import('./pages/Home/Home.jsx'))
 
@@ -31,16 +33,17 @@ const AdminDashboard = lazy(() => import('./pages/sadhna/AdminDashboard.jsx'))
 
 const FreeClass = lazy(() => import('./pages/Free.jsx'))
 
-function PageLoader() {
-  return <div className="flex min-h-[40vh] items-center justify-center text-sm text-stone-500">Loading...</div>
-}
-
 function App() {
   const location = useLocation()
   const isLmsRoute = location.pathname.startsWith('/lms')
 
+  useEffect(() => {
+    markAppMounted()
+  }, [])
+
   return (
     <>
+      <GlobalLoader />
       {!isLmsRoute && <Navbar />}
 
       <main className={isLmsRoute ? '' : 'pt-16'}>

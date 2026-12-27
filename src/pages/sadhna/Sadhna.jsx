@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { cloudinaryAsset } from "../../lib/cloudinary";
 import ClockPicker from "./components/ClockPicker";
+import SidebarDrawer from "../../assets/components/SidebarDrawer";
 
 import {
   BookOpen,
@@ -19,6 +20,7 @@ import {
   Share2,
   X,
   LoaderCircle,
+  Menu,
   MessageCircle,
   ExternalLink,
   Unlink,
@@ -128,6 +130,9 @@ function formatShortDate(dateString) {
 export default function Sadhna() {
   const today = getToday();
   const [selectedDate, setSelectedDate] = useState(today);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+  const mainRef = useRef(null);
 
   const [sadhana, setSadhana] = useState(null);
   const [username, setUsername] = useState(getStoredUserName);
@@ -450,8 +455,17 @@ export default function Sadhna() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#fafafa] font-['Plus_Jakarta_Sans','Poppins',system-ui,sans-serif] text-[#111111] lg:flex-row">
-      {/* ============================ SIDEBAR ============================ */}
-      <aside className="relative z-20 flex w-full shrink-0 flex-col justify-between border-b border-zinc-800 bg-[#111111] p-5 text-white sm:p-6 lg:sticky lg:top-0 lg:h-screen lg:w-76 lg:border-b-0 lg:border-r">
+      {/* ============================ SIDEBAR / MOBILE DRAWER ============================ */}
+      <SidebarDrawer
+        id="sadhna-drawer"
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        triggerRef={menuButtonRef}
+        mainRef={mainRef}
+        ariaLabel="Sadhana menu"
+        className="relative z-20 flex w-full shrink-0 flex-col justify-between border-r border-zinc-800 bg-[#111111] p-5 pt-14 text-white sm:px-6 sm:pb-6 lg:sticky lg:top-0 lg:h-screen lg:w-76 lg:border-b-0 lg:border-r lg:p-6"
+        closeButtonClassName="border border-zinc-700 bg-zinc-900 text-zinc-200 transition hover:border-[#f97316]/60 hover:text-white"
+      >
         <div className="relative space-y-5">
           <div className="flex items-center gap-3.5 rounded-2xl border border-zinc-800 bg-zinc-900/90 p-3.5">
             <img
@@ -480,7 +494,10 @@ export default function Sadhna() {
                 type="date"
                 value={selectedDate}
                 max={today}
-                onChange={(e) => setSelectedDate(e.target.value)}
+                onChange={(e) => {
+                  setSelectedDate(e.target.value);
+                  setSidebarOpen(false);
+                }}
                 className="w-full scheme-dark rounded-xl border border-zinc-700 bg-zinc-950 py-2.5 pl-9 pr-3 text-sm font-medium text-white outline-none transition focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/20"
               />
             </div>
@@ -490,6 +507,7 @@ export default function Sadhna() {
             <button
               type="button"
               onClick={() => {
+                setSidebarOpen(false);
                 setShareStartDate(selectedDate);
                 setShareEndDate(selectedDate);
                 setShowShareModal(true);
@@ -502,7 +520,10 @@ export default function Sadhna() {
 
             <button
               type="button"
-              onClick={() => setShowConnectModal(true)}
+              onClick={() => {
+                setSidebarOpen(false);
+                setShowConnectModal(true);
+              }}
               className="m3-tonal-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-zinc-700 bg-white px-4 py-2.5 text-sm font-semibold text-[#111111] hover:bg-zinc-100"
             >
               <Users size={16} />
@@ -511,7 +532,10 @@ export default function Sadhna() {
 
             <button
               type="button"
-              onClick={() => setShowTelegramModal(true)}
+              onClick={() => {
+                setSidebarOpen(false);
+                setShowTelegramModal(true);
+              }}
               className="m3-dark-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-zinc-700 px-4 py-2.5 text-sm font-semibold text-white hover:border-[#f97316]/60"
             >
               <MessageCircle size={16} className="text-[#fb923c]" />
@@ -523,15 +547,15 @@ export default function Sadhna() {
           </div>
         </div>
 
-        <div className="relative mt-6 hidden border-t border-zinc-800 pt-4 text-center lg:block">
+        <div className="relative mt-6 border-t border-zinc-800 pt-4 text-center">
           <p className="text-xs font-medium tracking-wide text-zinc-400">
             IYF Mayapur · Daily Sadhana
           </p>
         </div>
-      </aside>
+      </SidebarDrawer>
 
       {/* ============================== MAIN ============================= */}
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+      <main ref={mainRef} className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
         <AnimatePresence>
           {message && (
             <motion.div
@@ -559,6 +583,17 @@ export default function Sadhna() {
         {/* ---------------------- COMPACT TOP HEADER BAR ---------------------- */}
         <header className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4e4e7] bg-white px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.05)] sm:px-5">
           <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={sidebarOpen}
+              aria-controls="sadhna-drawer"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 bg-[#111111] text-white transition hover:bg-zinc-800 lg:hidden"
+            >
+              <Menu size={18} />
+            </button>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-3 py-1 text-xs font-semibold text-white">
               <span className="h-1.5 w-1.5 rounded-full bg-[#f97316]" />
               {formatDate(selectedDate)}

@@ -2,6 +2,9 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { cloudinaryAsset } from './lib/cloudinary';
+import { installFetchLoader } from './lib/loadingManager';
+
+installFetchLoader();
 
 const rootElement = document.documentElement;
 rootElement.style.setProperty('--home-cta-background', `url("${cloudinaryAsset('/radha_madhava.jpg')}")`);

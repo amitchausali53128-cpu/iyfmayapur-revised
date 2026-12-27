@@ -74,7 +74,9 @@ export default function GoogleSignInButton({
     }
 
     let active = true;
-    fetch(`${apiUrl}/api/user/google/config`)
+    fetch(`${apiUrl}/api/user/google/config`, {
+      headers: { "x-skip-loader": "true" },
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active) return;

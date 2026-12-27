@@ -13,10 +13,169 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      #app-boot-loader,
+      #app-boot-loader * {
+        box-sizing: border-box;
+      }
+      #app-boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        background:
+          radial-gradient(circle at 50% 38%, rgba(244, 200, 110, 0.28), transparent 48%),
+          radial-gradient(circle at 20% 80%, rgba(31, 93, 66, 0.08), transparent 42%),
+          #fffdf8;
+        opacity: 1;
+        transition: opacity 0.35s ease-out;
+      }
+      #app-boot-loader[data-closing] {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #app-boot-loader .spiritual-loader__card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        max-width: 24rem;
+        width: 100%;
+        padding: 2rem 1.5rem;
+        border-radius: 1.5rem;
+        border: 1px solid rgba(189, 142, 42, 0.22);
+        background: rgba(255, 253, 248, 0.9);
+        box-shadow: 0 24px 60px rgba(73, 48, 26, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      }
+      #app-boot-loader .spiritual-loader__emblem {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 112px;
+        height: 112px;
+        margin-bottom: 1.35rem;
+      }
+      #app-boot-loader .spiritual-loader__lotus {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        color: #bd8e2a;
+        animation: boot-spin 22s linear infinite;
+      }
+      #app-boot-loader .spiritual-loader__tilak {
+        position: relative;
+        z-index: 2;
+        width: 34px;
+        height: 46px;
+      }
+      #app-boot-loader .spiritual-loader__mantra {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        font-family: Georgia, "Times New Roman", serif;
+        font-style: italic;
+        font-size: clamp(1rem, 3.6vw, 1.18rem);
+        line-height: 1.45;
+        color: #6b4e2e;
+      }
+      #app-boot-loader .spiritual-loader__line {
+        margin: 0;
+        color: #7c6855;
+        opacity: 0.58;
+        animation: boot-mantra-wave 5.6s ease-in-out infinite;
+        animation-delay: calc(var(--line-index, 0) * 1.4s);
+      }
+      #app-boot-loader .spiritual-loader__caption {
+        margin: 1.15rem 0 0;
+        font-family: "Poppins", system-ui, sans-serif;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #1f5d42;
+      }
+      #app-boot-loader .spiritual-loader__status {
+        margin: 0.35rem 0 0;
+        font-family: "Poppins", system-ui, sans-serif;
+        font-size: 0.78rem;
+        color: #7c6855;
+      }
+      #app-boot-loader .boot-ring {
+        position: absolute;
+        z-index: 1;
+        width: 74px;
+        height: 74px;
+        border-radius: 50%;
+        border: 3px solid rgba(189, 142, 42, 0.2);
+        border-top-color: #d97706;
+        animation: boot-spin 1.4s linear infinite;
+      }
+      @keyframes boot-spin {
+        to { rotate: 1turn; }
+      }
+      @keyframes boot-mantra-wave {
+        0%, 36%, 100% { color: #7c6855; opacity: 0.58; transform: scale(1); }
+        14%, 22% { color: #b45309; opacity: 1; transform: scale(1.025); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #app-boot-loader .boot-ring {
+          animation-duration: 6s;
+        }
+        #app-boot-loader .spiritual-loader__lotus,
+        #app-boot-loader .spiritual-loader__line {
+          animation: none;
+        }
+        #app-boot-loader .spiritual-loader__line {
+          color: #5c4328;
+          opacity: 0.92;
+        }
+        #app-boot-loader {
+          transition-duration: 0.12s;
+        }
+      }
+    </style>
 
   </head>
   <body>
     <div id="root"></div>
+    <div id="app-boot-loader" role="status" aria-live="polite" aria-label="Loading IYF Sridham Mayapur">
+      <div class="spiritual-loader__card">
+        <div class="spiritual-loader__emblem" aria-hidden="true">
+          <svg class="spiritual-loader__lotus" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" opacity="0.45">
+              <path d="M60 12C66 26 66 36 60 44C54 36 54 26 60 12Z" />
+              <path d="M60 108C66 94 66 84 60 76C54 84 54 94 60 108Z" />
+              <path d="M12 60C26 66 36 66 44 60C36 54 26 54 12 60Z" />
+              <path d="M108 60C94 66 84 66 76 60C84 54 94 54 108 60Z" />
+              <path d="M26 26C39 32 45 38 49 49C38 45 32 39 26 26Z" />
+              <path d="M94 26C81 32 75 38 71 49C82 45 88 39 94 26Z" />
+              <path d="M26 94C39 88 45 82 49 71C38 75 32 81 26 94Z" />
+              <path d="M94 94C81 88 75 82 71 71C82 75 88 81 94 94Z" />
+            </g>
+          </svg>
+          <span class="boot-ring"></span>
+          <svg class="spiritual-loader__tilak" viewBox="0 0 48 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 11C16 25 18 35 24 41C30 35 32 25 32 11" stroke="#b45309" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M24 41C19 45 18 52 24 56C30 52 29 45 24 41Z" fill="#1f5d42" />
+            <circle cx="24" cy="21" r="2.6" fill="#d97706" />
+          </svg>
+        </div>
+        <div class="spiritual-loader__mantra" aria-hidden="true">
+          <p class="spiritual-loader__line" style="--line-index: 0">Hare Krishna Hare Krishna</p>
+          <p class="spiritual-loader__line" style="--line-index: 1">Krishna Krishna Hare Hare</p>
+          <p class="spiritual-loader__line" style="--line-index: 2">Hare Rama Hare Rama</p>
+          <p class="spiritual-loader__line" style="--line-index: 3">Rama Rama Hare Hare</p>
+        </div>
+        <p class="spiritual-loader__caption">IYF Sridham Mayapur</p>
+        <p class="spiritual-loader__status">Opening sacred space…</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1387,3 +1387,441 @@
   .book-cart-drawer__header,
   .book-cart-summary { padding-right: 18px; padding-left: 18px; }
 }
+
+/* Spiritual Hare Krishna Mahamantra Loader */
+@property --arc-start {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --arc-end {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --progress-dash-animation {
+  syntax: "*";
+  inherits: false;
+  initial-value: , spiritual-arc-dash 2.8s ease-in-out infinite;
+}
+
+.spiritual-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  opacity: 1;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(244, 200, 110, 0.24), transparent 46%),
+    radial-gradient(circle at 20% 80%, rgba(31, 93, 66, 0.08), transparent 42%),
+    rgba(255, 253, 248, 0.94);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.3s ease-out;
+}
+
+.spiritual-loader--overlay {
+  transition:
+    opacity 0.3s ease-out,
+    display 0.3s ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@starting-style {
+  .spiritual-loader--overlay {
+    opacity: 0;
+  }
+}
+
+.spiritual-loader[data-closing] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.spiritual-loader__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 24rem;
+  width: 100%;
+  padding: 2rem 1.5rem;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(189, 142, 42, 0.22);
+  background: rgba(255, 253, 248, 0.88);
+  box-shadow:
+    0 24px 60px rgba(73, 48, 26, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.spiritual-loader__aura {
+  position: absolute;
+  top: 0.75rem;
+  width: 10.5rem;
+  height: 10.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 190, 80, 0.32) 0%, rgba(245, 190, 80, 0) 72%);
+  pointer-events: none;
+  animation: spiritual-aura-pulse 3.6s ease-in-out infinite;
+}
+
+.spiritual-loader__emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 1.35rem;
+}
+
+.spiritual-loader__lotus {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #bd8e2a;
+  animation: spiritual-lotus-spin 22s linear infinite;
+}
+
+.spiritual-loader__tilak {
+  position: relative;
+  z-index: 2;
+  width: 34px;
+  height: 46px;
+}
+
+progress.spiritual-spinner:indeterminate::-webkit-progress-bar {
+  display: none;
+  background: none;
+}
+
+progress.spiritual-spinner:indeterminate::-webkit-progress-value {
+  display: none;
+  background: none;
+}
+
+progress.spiritual-spinner:indeterminate::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+
+progress.spiritual-spinner:indeterminate {
+  --_from: calc(90deg + var(--arc-start, 0deg));
+  --_to: calc(90deg + var(--arc-end, 158deg));
+  --size: 74px;
+  --thickness: 3px;
+  --spinner-color: #d97706;
+  --track-color: rgba(189, 142, 42, 0.18);
+  --spinner-duration: 1.6s;
+  --_used-spinner-duration: var(--spinner-duration);
+
+  position: absolute;
+  z-index: 1;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  appearance: none;
+  background: conic-gradient(
+      from var(--_from),
+      var(--spinner-color) calc(var(--_to) - var(--_from)),
+      transparent 0
+    )
+    var(--track-color);
+
+  @supports (background-clip: border-area) {
+    background-clip: border-area;
+    border: var(--thickness) solid transparent;
+    background-origin: border-box;
+  }
+
+  @supports not (background-clip: border-area) {
+    --clip-boundary: calc(100% - var(--thickness));
+    -webkit-mask-image: radial-gradient(
+      farthest-side,
+      transparent var(--clip-boundary),
+      #000 var(--clip-boundary)
+    );
+    mask-image: radial-gradient(
+      farthest-side,
+      transparent var(--clip-boundary),
+      #000 var(--clip-boundary)
+    );
+    border: 0;
+  }
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    --spinner-color: CanvasText;
+    --track-color: Canvas;
+  }
+
+  animation:
+    spiritual-spin var(--_used-spinner-duration) linear infinite
+    var(--progress-dash-animation, );
+}
+
+.spiritual-loader__mantra {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: clamp(1rem, 3.6vw, 1.18rem);
+  line-height: 1.45;
+  letter-spacing: 0.015em;
+  color: #3b2a1e;
+}
+
+.spiritual-loader__line {
+  margin: 0;
+  color: #6b4e2e;
+  opacity: 0.58;
+  transform: translateY(0);
+  animation: spiritual-mantra-wave 5.6s ease-in-out infinite;
+  animation-delay: calc(var(--line-index, 0) * 1.4s);
+}
+
+.spiritual-loader__caption {
+  margin: 1.15rem 0 0;
+  font-family: "Poppins", Inter, system-ui, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #1f5d42;
+}
+
+.spiritual-loader__status {
+  margin: 0.35rem 0 0;
+  font-family: "Poppins", Inter, system-ui, sans-serif;
+  font-size: 0.78rem;
+  color: #7c6855;
+}
+
+.spiritual-loader__dismiss {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(189, 142, 42, 0.35);
+  background: rgba(255, 253, 248, 0.92);
+  color: #5c4328;
+  font-family: "Poppins", Inter, system-ui, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.spiritual-loader__dismiss:hover {
+  background: #fef3c7;
+  border-color: #d97706;
+}
+
+@keyframes spiritual-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes spiritual-lotus-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes spiritual-arc-dash {
+  from {
+    --arc-start: 0deg;
+    --arc-end: 18deg;
+  }
+  50% {
+    --arc-start: 100deg;
+    --arc-end: 340deg;
+  }
+  to {
+    --arc-start: 360deg;
+    --arc-end: 378deg;
+  }
+}
+
+@keyframes spiritual-aura-pulse {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes spiritual-mantra-wave {
+  0%, 36%, 100% {
+    color: #7c6855;
+    opacity: 0.58;
+    transform: scale(1);
+  }
+  14%, 22% {
+    color: #b45309;
+    opacity: 1;
+    transform: scale(1.025);
+  }
+}
+
+@media (max-width: 640px) {
+  .spiritual-loader {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background:
+      radial-gradient(circle at 50% 38%, rgba(244, 200, 110, 0.24), transparent 52%),
+      rgba(255, 253, 248, 0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spiritual-loader,
+  .spiritual-loader--overlay {
+    transition-duration: 0.12s;
+  }
+
+  progress.spiritual-spinner:indeterminate {
+    --_used-spinner-duration: 6s;
+    --progress-dash-animation: ;
+    --arc-end: 158deg;
+  }
+
+  .spiritual-loader__lotus,
+  .spiritual-loader__aura,
+  .spiritual-loader__line {
+    animation: none;
+  }
+
+  .spiritual-loader__line {
+    color: #5c4328;
+    opacity: 0.92;
+  }
+}
+
+/* Responsive Sidebar Drawer (swipeable on mobile, original sticky sidebar on lg+) */
+@property --drawer-backdrop {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@media (max-width: 1023px) {
+  .sidebar-drawer {
+    --drawer-width: min(20rem, 84dvw, calc(100dvw - 24px));
+    --drawer-backdrop: 0;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .sidebar-drawer[data-open="true"] {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .sidebar-drawer__backdrop {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    opacity: calc(var(--drawer-backdrop) * 0.58);
+    pointer-events: none;
+  }
+
+  .sidebar-drawer__scroller {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--drawer-width) 100%;
+    width: 100%;
+    height: 100%;
+    overflow-x: scroll;
+    overscroll-behavior: none;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .sidebar-drawer__scroller::-webkit-scrollbar,
+  .sidebar-drawer__sheet::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sidebar-drawer__scroller {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .sidebar-drawer__scroller::after {
+    content: "";
+    scroll-snap-align: end;
+    scroll-initial-target: nearest;
+  }
+
+  .sidebar-drawer__sheet {
+    position: relative;
+    width: var(--drawer-width);
+    height: 100svh;
+    overflow-y: auto;
+    scroll-snap-align: start;
+    scrollbar-width: none;
+    box-shadow: 16px 0 48px rgba(0, 0, 0, 0.34);
+  }
+
+  .sidebar-drawer__close {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    cursor: pointer;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .sidebar-drawer {
+      timeline-scope: --sidebar-drawer-fade;
+      animation: sidebar-drawer-backdrop linear both;
+      animation-timeline: --sidebar-drawer-fade;
+    }
+
+    .sidebar-drawer__scroller {
+      scroll-timeline: --sidebar-drawer-fade x;
+    }
+
+    @keyframes sidebar-drawer-backdrop {
+      0% {
+        --drawer-backdrop: 1;
+      }
+      100% {
+        --drawer-backdrop: 0;
+      }
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  .sidebar-drawer,
+  .sidebar-drawer__scroller {
+    display: contents;
+  }
+
+  .sidebar-drawer__backdrop,
+  .sidebar-drawer__close {
+    display: none;
+  }
+}
