@@ -45,20 +45,11 @@ const defaultAvatar = cloudinaryAsset("avatar.png");
 /* ------------------------------------------------------------------ */
 /* Shared tailwind strings (constants, not CSS classes)                */
 /* ------------------------------------------------------------------ */
-const serif = "font-serif";
+const serif = "font-['Plus_Jakarta_Sans','Poppins',system-ui,sans-serif] tracking-[-0.02em]";
 const fieldBase =
-  "w-full rounded-xl border border-orange-900/10 bg-white text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/15";
+  "w-full rounded-xl border border-[#d4d4d8] bg-[#fafafa] text-sm text-[#111111] outline-none transition placeholder:text-[#71717a] hover:border-[#a1a1aa] focus:border-[#f97316] focus:bg-white focus:ring-4 focus:ring-[#f97316]/15";
 const goldButton =
-  "inline-flex items-center justify-center gap-2.5 rounded-full bg-linear-to-r from-orange-500 to-amber-400 px-7 py-3.5 text-sm font-semibold tracking-wide text-emerald-950 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(245,158,11,0.4)] disabled:cursor-wait disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none";
-
-const particles = [
-  { left: "6%", top: "20%", size: 4, delay: 0 },
-  { left: "22%", top: "70%", size: 6, delay: 1 },
-  { left: "40%", top: "28%", size: 4, delay: 2 },
-  { left: "58%", top: "75%", size: 4, delay: 0.5 },
-  { left: "74%", top: "22%", size: 6, delay: 1.5 },
-  { left: "90%", top: "60%", size: 4, delay: 2.5 },
-];
+  "m3-shine-btn inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide text-white disabled:cursor-wait disabled:opacity-60";
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -443,123 +434,111 @@ export default function Sadhna() {
 
   if (loading) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#123b5d]">
-        <div className="text-center">
-          <motion.div
-            animate={{ rotate: [45, 135, 45], scale: [1, 1.3, 1] }}
-            transition={{ duration: 2.4, repeat: Infinity }}
-            className="mx-auto mb-6 h-3 w-3 bg-orange-500"
-          />
-          <p className={`${serif} text-2xl font-light italic text-orange-300`}>
-            Loading Sadhana...
+      <div className="grid min-h-screen place-items-center bg-[#fafafa] font-['Plus_Jakarta_Sans','Poppins',system-ui,sans-serif]">
+        <div className="flex flex-col items-center gap-3 rounded-3xl border border-[#e4e4e7] bg-white px-8 py-7 shadow-[0_2px_10px_rgba(0,0,0,0.06)]">
+          <LoaderCircle size={26} className="animate-spin text-[#f97316]" />
+          <p className="text-sm font-medium text-[#3f3f46]">
+            Loading your Sadhana...
           </p>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="flex min-h-screen flex-col bg-[linear-gradient(135deg,#eaf7ff_0%,#ffffff_48%,#dff2ff_100%)] font-sans text-stone-900 lg:flex-row">
-      {/* ============================ SIDEBAR ============================ */}
-      <aside className="relative z-20 flex w-full shrink-0 flex-col justify-between overflow-hidden bg-[radial-gradient(circle_at_100%_0%,rgba(255,255,255,0.28),transparent_42%),linear-gradient(180deg,#123b5d,#08243d)] p-6 text-white lg:sticky lg:top-0 lg:h-screen lg:w-80">
-        {particles.slice(0, 4).map((p, i) => (
-          <motion.span
-            key={i}
-            className="pointer-events-none absolute rounded-full bg-orange-400 shadow-[0_0_12px_rgba(245,158,11,0.8)]"
-            style={{ left: p.left, top: p.top, width: p.size, height: p.size }}
-            animate={{ y: [0, -14, 0], opacity: [0.15, 0.7, 0.15] }}
-            transition={{ duration: 3 + i * 0.4, delay: p.delay, repeat: Infinity, ease: "easeInOut" }}
-          />
-        ))}
+  const maxDisplayMarks =
+    sadhana?.marks?.maximum || graphData?.[graphData.length - 1]?.maximumMarks || 50;
 
-        <div className="relative space-y-7">
-          <div className="flex items-center gap-3.5 border-b border-white/10 pb-6">
+  return (
+    <div className="flex min-h-screen flex-col bg-[#fafafa] font-['Plus_Jakarta_Sans','Poppins',system-ui,sans-serif] text-[#111111] lg:flex-row">
+      {/* ============================ SIDEBAR ============================ */}
+      <aside className="relative z-20 flex w-full shrink-0 flex-col justify-between border-b border-zinc-800 bg-[#111111] p-5 text-white sm:p-6 lg:sticky lg:top-0 lg:h-screen lg:w-76 lg:border-b-0 lg:border-r">
+        <div className="relative space-y-5">
+          <div className="flex items-center gap-3.5 rounded-2xl border border-zinc-800 bg-zinc-900/90 p-3.5">
             <img
               src={getStoredUserAvatar()}
               alt={username}
               referrerPolicy="no-referrer"
-              className="h-14 w-14 rounded-full object-cover ring-2 ring-orange-500/70 ring-offset-2 ring-offset-[#123b5d]"
+              className="h-12 w-12 rounded-full object-cover ring-2 ring-[#f97316]"
             />
             <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-[0.28em] text-orange-300">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#fb923c]">
                 Hare Krishna
               </p>
-              <h1 className={`${serif} truncate text-2xl font-normal`}>
+              <h1 className={`${serif} truncate text-lg font-semibold text-white`}>
                 {username}
               </h1>
             </div>
           </div>
 
-          <div>
-            <label className="mb-2 block text-[11px] font-medium uppercase tracking-[0.2em] text-white/60">
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-3.5">
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
               Sadhana Date
             </label>
             <div className="relative flex items-center">
-              <CalendarDays size={17} className="pointer-events-none absolute left-3.5 text-orange-300" />
+              <CalendarDays size={16} className="pointer-events-none absolute left-3 text-[#fb923c]" />
               <input
                 type="date"
                 value={selectedDate}
                 max={today}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full scheme-dark rounded-xl border border-white/15 bg-white/5 py-3 pl-10 pr-3 text-sm font-medium text-white outline-none transition focus:border-orange-400 focus:ring-4 focus:ring-orange-400/15"
+                className="w-full scheme-dark rounded-xl border border-zinc-700 bg-zinc-950 py-2.5 pl-9 pr-3 text-sm font-medium text-white outline-none transition focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/20"
               />
             </div>
           </div>
 
-          <button
-            onClick={() => {
-              setShareStartDate(selectedDate);
-              setShareEndDate(selectedDate);
-              setShowShareModal(true);
-            }}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-orange-400/50 bg-orange-400/10 px-4 py-3 text-sm font-semibold text-orange-300 transition duration-300 hover:bg-orange-400 hover:text-emerald-950"
-          >
-            <Share2 size={16} />
-            Share Sadhana Report
-          </button>
-
-          <div>
+          <div className="space-y-2.5 pt-1">
             <button
-            onClick={() => {
-              setShowConnectModal(true);
-              
-            }}
-            className="inline-flex w-full items-center justify-center gap-2 rounded border border-blue-400/50 bg-blue-400/10 px-4 py-3 text-sm font-semibold text-orange-300 transition duration-300 hover:bg-blue-200 hover:text-emerald-950"
-          >
-            <Share2 size={16} />
-            + Connect to a Mentor
-          </button>
-          </div>
+              type="button"
+              onClick={() => {
+                setShareStartDate(selectedDate);
+                setShareEndDate(selectedDate);
+                setShowShareModal(true);
+              }}
+              className={`${goldButton} w-full py-2.5!`}
+            >
+              <Share2 size={16} />
+              Share Sadhana Report
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setShowTelegramModal(true)}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-sky-400/50 bg-sky-500/15 px-4 py-3 text-sm font-semibold text-sky-200 transition duration-300 hover:bg-sky-400 hover:text-slate-950"
-          >
-            <MessageCircle size={16} />
-            <span>{telegramLinked ? "Telegram Linked" : "Link Telegram"}</span>
-            {telegramLinked && (
-              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={() => setShowConnectModal(true)}
+              className="m3-tonal-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-zinc-700 bg-white px-4 py-2.5 text-sm font-semibold text-[#111111] hover:bg-zinc-100"
+            >
+              <Users size={16} />
+              Connect to a Mentor
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowTelegramModal(true)}
+              className="m3-dark-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-zinc-700 px-4 py-2.5 text-sm font-semibold text-white hover:border-[#f97316]/60"
+            >
+              <MessageCircle size={16} className="text-[#fb923c]" />
+              <span>{telegramLinked ? "Telegram Linked" : "Link Telegram"}</span>
+              {telegramLinked && (
+                <span className="h-2 w-2 rounded-full bg-[#f97316] shadow-[0_0_8px_rgba(249,115,22,0.9)]" />
+              )}
+            </button>
+          </div>
         </div>
 
-        <div className="relative mt-8 hidden border-t border-white/10 pt-6 text-center lg:block">
-          <p className="text-xl text-white/70" style={{ fontFamily: "Caveat, cursive" }}>
-            Daily Sadhana Portal
+        <div className="relative mt-6 hidden border-t border-zinc-800 pt-4 text-center lg:block">
+          <p className="text-xs font-medium tracking-wide text-zinc-400">
+            IYF Mayapur · Daily Sadhana
           </p>
         </div>
       </aside>
 
       {/* ============================== MAIN ============================= */}
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
         <AnimatePresence>
           {message && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+              className="mb-4 flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
             >
               <CheckCircle2 size={18} />
               {message}
@@ -570,106 +549,50 @@ export default function Sadhna() {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
             >
               {error}
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* ------------------------------ HERO ------------------------------ */}
-        <section className="relative mb-7 overflow-hidden rounded-3xl bg-[radial-gradient(circle_at_85%_10%,rgba(255,255,255,0.34),transparent_42%),linear-gradient(135deg,#123b5d,#1e638d)] p-7 text-white shadow-[0_30px_60px_-30px_rgba(18,59,93,0.38)] sm:p-10">
-          <motion.div
-            animate={{ opacity: [0.15, 0.3, 0.15], scale: [1, 1.15, 1] }}
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -right-16 -top-10 h-64 w-64 rounded-full bg-orange-400/25 blur-[90px]"
-          />
-
-          {particles.map((p, i) => (
-            <motion.span
-              key={i}
-              className="absolute rounded-full bg-orange-400 shadow-[0_0_12px_rgba(245,158,11,0.8)]"
-              style={{ left: p.left, top: p.top, width: p.size, height: p.size }}
-              animate={{ y: [0, -16, 0], opacity: [0.2, 0.9, 0.2], scale: [1, 1.5, 1] }}
-              transition={{ duration: 3 + i * 0.3, delay: p.delay, repeat: Infinity, ease: "easeInOut" }}
-            />
-          ))}
-
-          <div className="relative z-10 max-w-2xl">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, delay: 0.1 }}
-              className="mb-4 flex items-center gap-3"
-            >
-              <motion.span
-                initial={{ width: 0 }}
-                animate={{ width: 40 }}
-                transition={{ duration: 0.8, delay: 0.3 }}
-                className="block h-0.5 bg-orange-400"
-              />
-              <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-orange-300 sm:text-xs">
-                Daily Sadhana · {formatDate(selectedDate)}
-              </p>
-            </motion.div>
-
-            <motion.h2
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.25 }}
-              className={`${serif} text-4xl font-light leading-[1.02] tracking-tight sm:text-5xl lg:text-6xl`}
-            >
-              Small steps every day,
-              <br />
-              <span className="italic text-orange-500">lead to a bigger you.</span>
-            </motion.h2>
-
-            <motion.div
-              initial={{ opacity: 0, scaleX: 0 }}
-              animate={{ opacity: 1, scaleX: 1 }}
-              transition={{ duration: 0.9, delay: 0.7 }}
-              className="my-5 flex origin-left items-center gap-3"
-            >
-              <div className="h-px w-16 bg-white/50" />
-              <motion.div
-                animate={{ rotate: [45, 135, 45], scale: [1, 1.25, 1] }}
-                transition={{ duration: 3, repeat: Infinity }}
-                className="h-2 w-2 rotate-45 bg-orange-400"
-              />
-              <div className="h-px w-8 bg-white/30" />
-            </motion.div>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.9 }}
-              className="max-w-xl text-base font-light leading-relaxed text-white/80 sm:text-lg"
-            >
-              Record your daily spiritual activities, reflect on your practice,
-              and keep growing.
-            </motion.p>
+        {/* ---------------------- COMPACT TOP HEADER BAR ---------------------- */}
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4e4e7] bg-white px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.05)] sm:px-5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-3 py-1 text-xs font-semibold text-white">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#f97316]" />
+              {formatDate(selectedDate)}
+            </span>
+            <h2 className={`${serif} truncate text-sm font-semibold text-[#111111] sm:text-base`}>
+              Small steps every day,{" "}
+              <span className="font-medium text-[#71717a]">
+                lead to a bigger you.
+              </span>
+            </h2>
           </div>
 
-          <div className="pointer-events-none absolute -bottom-3 right-6 text-8xl opacity-20 sm:text-9xl">
-            🦚
+          <div className="flex items-center gap-2">
+            {sadhana?.marks ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold tabular-nums text-[#c2410c]">
+                <CheckCircle2 size={13} />
+                Logged · {sadhana.marks.obtained}/{sadhana.marks.maximum}
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e4e7] bg-[#fafafa] px-3 py-1 text-xs font-medium text-[#71717a]">
+                Not logged yet
+              </span>
+            )}
           </div>
-
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 1.5, delay: 0.8 }}
-            className="absolute bottom-0 left-0 h-0.5 w-full origin-left bg-linear-to-r from-transparent via-orange-400 to-transparent"
-          />
-        </section>
+        </header>
 
         {/* ------------------------- SCORE SUMMARY ------------------------- */}
-        <section className="mb-7 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <SummaryCard index={0} icon={<Waves size={20} />} label="Average Marks" value={summary.averageMarks} suffix="/100" />
-          <SummaryCard index={1} icon={<CheckCircle2 size={20} />} label="Highest Marks" value={summary.highestMarks} suffix="/100" />
-          <SummaryCard index={2} icon={<CalendarDays size={20} />} label="Days Completed" value={summary.totalDays} />
+        <section className="mb-6 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+          <SummaryCard index={0} icon={<Waves size={18} />} label="Average Marks" value={summary.averageMarks} suffix={`/${maxDisplayMarks}`} />
+          <SummaryCard index={1} icon={<CheckCircle2 size={18} />} label="Highest Marks" value={summary.highestMarks} suffix={`/${maxDisplayMarks}`} />
+          <SummaryCard index={2} icon={<CalendarDays size={18} />} label="Days Completed" value={summary.totalDays} />
           <SummaryCard
             index={3}
-            icon={<NotebookPen size={20} />}
+            icon={<NotebookPen size={18} />}
             label="Selected Date Score"
             value={sadhana?.marks?.obtained ?? "—"}
             suffix={sadhana?.marks ? `/${sadhana.marks.maximum}` : ""}
@@ -704,34 +627,36 @@ export default function Sadhna() {
             <motion.div
               role="dialog"
               aria-modal="true"
-              initial={{ opacity: 0, y: 24, scale: 0.97 }}
+              initial={{ opacity: 0, y: 20, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 24, scale: 0.97 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-full max-w-md space-y-5 rounded-[26px] border border-orange-500/35 bg-white/95 p-7 shadow-[0_50px_100px_-30px_rgba(7,27,44,0.35)]"
+              exit={{ opacity: 0, y: 20, scale: 0.97 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="relative w-full max-w-md space-y-5 rounded-[28px] border border-[#e4e4e7] bg-white p-7 shadow-[0_24px_60px_rgba(0,0,0,0.28)]"
             >
               <button
                 onClick={() => setShowShareModal(false)}
                 aria-label="Close"
-                className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-slate-900/10 text-[#123b5d] transition duration-300 hover:rotate-90 hover:bg-[#123b5d] hover:text-white"
+                className="absolute right-4 top-4 grid h-9 w-9 cursor-pointer place-items-center rounded-full text-[#71717a] transition hover:bg-[#f4f4f5] hover:text-[#111111]"
               >
-                <X size={16} />
+                <X size={18} />
               </button>
 
               <div className="text-center">
-                <div className="text-xl text-orange-500">✦</div>
-                <p className="mb-1 mt-1 text-[11px] uppercase tracking-[0.28em] text-orange-700">
+                <div className="mx-auto mb-2 grid h-11 w-11 place-items-center rounded-2xl bg-orange-50 text-[#f97316]">
+                  <Share2 size={20} />
+                </div>
+                <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ea580c]">
                   Share
                 </p>
-                <h3 className={`${serif} text-3xl font-normal text-[#123b5d]`}>
+                <h3 className={`${serif} text-2xl font-semibold text-[#111111]`}>
                   Sadhana Report
                 </h3>
               </div>
 
-              <p className="text-center text-xs leading-relaxed text-slate-500">
+              <p className="text-center text-xs leading-relaxed text-[#52525b]">
                 Select a date range to compile your spiritual activity summary
-                into formatted text, ready to paste on WhatsApp or messaging
-                apps.
+                into formatted text, ready to paste on Telegram, WhatsApp, or
+                messaging apps.
               </p>
 
               {shareMessage && (
@@ -929,35 +854,37 @@ function ConnectModal({ setShowConnectModal }) {
             <motion.div
               role="dialog"
               aria-modal="true"
-              initial={{ opacity: 0, y: 24, scale: 0.97 }}
+              initial={{ opacity: 0, y: 20, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 24, scale: 0.97 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-full max-w-md space-y-5 rounded-[26px] border border-orange-500/35 bg-white/95 p-7 shadow-[0_50px_100px_-30px_rgba(7,27,44,0.35)]"
+              exit={{ opacity: 0, y: 20, scale: 0.97 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="relative w-full max-w-md space-y-5 rounded-[28px] border border-[#e4e4e7] bg-white p-7 shadow-[0_24px_60px_rgba(0,0,0,0.28)]"
             >
               <button
                 onClick={() => setShowConnectModal(false)}
                 aria-label="Close"
-                className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-slate-900/10 text-[#123b5d] transition duration-300 hover:rotate-90 hover:bg-[#123b5d] hover:text-white"
+                className="absolute right-4 top-4 grid h-9 w-9 cursor-pointer place-items-center rounded-full text-[#71717a] transition hover:bg-[#f4f4f5] hover:text-[#111111]"
               >
-                <X size={16} />
+                <X size={18} />
               </button>
 
               <div className="text-center">
-                <div className="text-xl text-orange-500">✦</div>
-                <p className="mb-1 mt-1 text-[11px] uppercase tracking-[0.28em] text-orange-700">
+                <div className="mx-auto mb-2 grid h-11 w-11 place-items-center rounded-2xl bg-[#111111] text-[#fb923c]">
+                  <Users size={20} />
+                </div>
+                <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ea580c]">
                   Connect
                 </p>
-                <h3 className={`${serif} text-3xl font-normal text-[#123b5d]`}>
-                  Select Admin
+                <h3 className={`${serif} text-2xl font-semibold text-[#111111]`}>
+                  Select Mentor
                 </h3>
               </div>
 
               <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
                 {loading && (
-                  <div className="flex items-center justify-center gap-2 py-8 text-sm text-slate-500">
-                    <LoaderCircle size={18} className="animate-spin text-orange-500" />
-                    Loading admins...
+                  <div className="flex items-center justify-center gap-2 py-8 text-sm text-[#71717a]">
+                    <LoaderCircle size={18} className="animate-spin text-[#f97316]" />
+                    Loading mentors...
                   </div>
                 )}
 
@@ -969,8 +896,8 @@ function ConnectModal({ setShowConnectModal }) {
 
                 {!loading && !error && connectedAdmins.length > 0 && (
                   <div className="space-y-2">
-                    <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                      Current admins
+                    <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
+                      Current mentors
                     </p>
                     {connectedAdmins.map((admin) => (
                       <div
@@ -980,7 +907,7 @@ function ConnectModal({ setShowConnectModal }) {
                         <span className="grid h-5 w-5 place-items-center rounded-full bg-emerald-600 text-xs text-white">
                           ✓
                         </span>
-                        <span className="text-sm font-medium text-[#123b5d]">
+                        <span className="text-sm font-medium text-[#111111]">
                           {getAdminName(admin)}
                         </span>
                       </div>
@@ -990,8 +917,8 @@ function ConnectModal({ setShowConnectModal }) {
 
                 {!loading && !error && availableAdmins.length > 0 && (
                   <div className="space-y-2">
-                    <p className="px-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                      Connect with another admin
+                    <p className="px-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
+                      Connect with another mentor
                     </p>
                     {availableAdmins.map((admin) => {
                       const adminId = admin?._id || admin?.id;
@@ -1005,8 +932,8 @@ function ConnectModal({ setShowConnectModal }) {
                           key={adminId}
                           className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition ${
                             isSelected
-                              ? "border-orange-500 bg-orange-50 shadow-sm"
-                              : "border-slate-200 hover:border-orange-300 hover:bg-orange-50/50"
+                              ? "border-[#f97316] bg-orange-50 shadow-xs"
+                              : "border-[#e4e4e7] hover:border-[#f97316]/50 hover:bg-[#fafafa]"
                           }`}
                         >
                           <input
@@ -1015,9 +942,9 @@ function ConnectModal({ setShowConnectModal }) {
                             value={adminId}
                             checked={isSelected}
                             onChange={() => setSelectedAdminId(adminId)}
-                            className="h-4 w-4 accent-orange-500"
+                            className="h-4 w-4 accent-[#f97316]"
                           />
-                          <span className="text-sm font-medium text-[#123b5d]">
+                          <span className="text-sm font-medium text-[#111111]">
                             {getAdminName(admin)}
                           </span>
                         </label>
@@ -1210,42 +1137,42 @@ function TelegramLinkModal({
       <motion.div
         role="dialog"
         aria-modal="true"
-        initial={{ opacity: 0, y: 24, scale: 0.97 }}
+        initial={{ opacity: 0, y: 20, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 24, scale: 0.97 }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="relative max-h-[92vh] w-full max-w-md space-y-5 overflow-y-auto rounded-[26px] border border-sky-500/35 bg-white/95 p-7 shadow-[0_50px_100px_-30px_rgba(7,27,44,0.35)]"
+        exit={{ opacity: 0, y: 20, scale: 0.97 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="relative max-h-[92vh] w-full max-w-md space-y-5 overflow-y-auto rounded-[28px] border border-[#e4e4e7] bg-white p-7 shadow-[0_24px_60px_rgba(0,0,0,0.28)]"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-slate-900/10 text-[#123b5d] transition duration-300 hover:rotate-90 hover:bg-[#123b5d] hover:text-white"
+          className="absolute right-4 top-4 grid h-9 w-9 cursor-pointer place-items-center rounded-full text-[#71717a] transition hover:bg-[#f4f4f5] hover:text-[#111111]"
         >
-          <X size={16} />
+          <X size={18} />
         </button>
 
         <div className="text-center">
-          <div className="mx-auto mb-2 grid h-11 w-11 place-items-center rounded-full bg-sky-50 text-sky-600">
+          <div className="mx-auto mb-2 grid h-11 w-11 place-items-center rounded-2xl bg-[#111111] text-[#fb923c]">
             <MessageCircle size={22} />
           </div>
-          <p className="mb-1 text-[11px] uppercase tracking-[0.28em] text-sky-700">
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ea580c]">
             Telegram Sadhna Assistant
           </p>
-          <h3 className={`${serif} text-3xl font-normal text-[#123b5d]`}>
+          <h3 className={`${serif} text-2xl font-semibold text-[#111111]`}>
             Link Telegram
           </h3>
         </div>
 
-        <p className="text-center text-xs leading-relaxed text-slate-500">
+        <p className="text-center text-xs leading-relaxed text-[#52525b]">
           Link your Telegram account so our AI assistant can update, summarize,
           and share your Sadhna directly on Telegram without logging in here.
           Only linked users will receive replies from the bot.
         </p>
 
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-6 text-sm text-slate-500">
-            <LoaderCircle size={18} className="animate-spin text-sky-600" />
+          <div className="flex items-center justify-center gap-2 py-6 text-sm text-[#71717a]">
+            <LoaderCircle size={18} className="animate-spin text-[#f97316]" />
             Checking Telegram link...
           </div>
         ) : (
@@ -1314,16 +1241,16 @@ function TelegramLinkModal({
               </div>
             </form>
 
-            <div className="rounded-xl border border-sky-900/10 bg-[#eff8ff] p-3.5 text-xs text-slate-600 space-y-2.5">
+            <div className="space-y-2.5 rounded-xl border border-[#e4e4e7] bg-[#fafafa] p-3.5 text-xs text-[#3f3f46]">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-semibold text-[#123b5d]">
+                <p className="font-semibold text-[#111111]">
                   Option 2 · One-Click Link (No username needed)
                 </p>
                 <button
                   type="button"
                   onClick={handleGenerateToken}
                   disabled={generatingToken}
-                  className="rounded-full border border-sky-600/30 bg-white px-3 py-1 text-[11px] font-semibold text-sky-700 transition hover:bg-sky-600 hover:text-white disabled:opacity-50"
+                  className="cursor-pointer rounded-full border border-orange-200 bg-white px-3 py-1 text-[11px] font-semibold text-[#ea580c] transition hover:bg-[#f97316] hover:text-white disabled:opacity-50"
                 >
                   {generatingToken
                     ? "Generating..."
@@ -1334,34 +1261,34 @@ function TelegramLinkModal({
               </div>
 
               {linkToken && (
-                <div className="space-y-2 rounded-lg border border-sky-200 bg-white p-2.5 text-[11px]">
+                <div className="space-y-2 rounded-lg border border-[#e4e4e7] bg-white p-2.5 text-[11px]">
                   {deepLink && (
                     <a
                       href={deepLink}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-sky-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-700"
+                      className="m3-shine-btn inline-flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white"
                     >
                       <ExternalLink size={14} />
                       Connect in Telegram (@{cleanBot})
                     </a>
                   )}
-                  <p className="text-slate-500">
+                  <p className="text-[#71717a]">
                     Or send this command to{" "}
                     <strong>{cleanBot ? `@${cleanBot}` : "the Sadhna bot"}</strong>:
                   </p>
-                  <code className="block select-all rounded bg-slate-100 px-2.5 py-1.5 font-mono text-[11px] text-slate-800">
+                  <code className="block select-all rounded bg-[#f4f4f5] px-2.5 py-1.5 font-mono text-[11px] text-[#111111]">
                     /start {linkToken}
                   </code>
                 </div>
               )}
             </div>
 
-            <div className="rounded-xl border border-sky-900/10 bg-slate-50 p-3 text-xs text-slate-600">
-              <p className="mb-1 font-semibold text-[#123b5d]">
+            <div className="rounded-xl border border-[#e4e4e7] bg-[#fafafa] p-3 text-xs text-[#3f3f46]">
+              <p className="mb-1 font-semibold text-[#111111]">
                 Try messaging the AI bot on Telegram:
               </p>
-              <ul className="space-y-1 text-[11px] text-slate-500">
+              <ul className="space-y-1 text-[11px] text-[#52525b]">
                 <li>• &ldquo;Woke up at 4:30 am, chanted 16 rounds&rdquo;</li>
                 <li>• &ldquo;Read Bhagavad Gita for 30 mins today&rdquo;</li>
                 <li>• &ldquo;Share my sadhna report for the last 3 days&rdquo;</li>
@@ -1375,7 +1302,7 @@ function TelegramLinkModal({
                   href={telegramBotUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mr-auto inline-flex items-center gap-1.5 rounded-full border border-sky-600/30 bg-sky-50 px-4 py-2.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-600 hover:text-white"
+                  className="mr-auto inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-4 py-2.5 text-xs font-semibold text-[#c2410c] transition hover:bg-[#f97316] hover:text-white"
                 >
                   <ExternalLink size={14} />
                   Open Telegram Bot
@@ -1385,7 +1312,7 @@ function TelegramLinkModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-full border border-slate-900/15 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+                className="cursor-pointer rounded-full border border-[#d4d4d8] px-5 py-2.5 text-sm font-medium text-[#3f3f46] transition hover:bg-[#f4f4f5]"
               >
                 Close
               </button>
@@ -1403,25 +1330,23 @@ function TelegramLinkModal({
 function SummaryCard({ icon, label, value, suffix = "", index = 0 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay: 0.1 + index * 0.08 }}
-      className="group relative overflow-hidden rounded-2xl border border-sky-900/10 bg-white/90 p-5 transition duration-500 hover:-translate-y-1.5 hover:border-orange-500/55 hover:shadow-[0_28px_50px_-28px_rgba(18,59,93,0.22)]"
+      transition={{ duration: 0.45, delay: 0.05 + index * 0.05 }}
+      className="group rounded-2xl border border-[#e4e4e7] bg-white p-4.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-[0_6px_18px_rgba(249,115,22,0.12)]"
     >
-      <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-orange-400/10 blur-2xl transition duration-500 group-hover:bg-orange-400/25" />
-
-      <div className="relative mb-4 grid h-10 w-10 place-items-center rounded-full bg-linear-to-br from-[#123b5d] to-[#1e638d] text-orange-300">
+      <div className="mb-3 grid h-9 w-9 place-items-center rounded-xl bg-orange-50 text-[#f97316]">
         {icon}
       </div>
 
-      <p className="relative text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717a]">
         {label}
       </p>
 
-      <p className={`${serif} relative mt-1 text-4xl font-semibold text-[#123b5d]`}>
+      <p className={`${serif} mt-1 text-3xl font-semibold tabular-nums text-[#111111]`}>
         {value}
         {suffix && (
-          <span className="ml-1 font-sans text-sm font-medium text-slate-400">
+          <span className="ml-1 text-sm font-medium text-[#71717a]">
             {suffix}
           </span>
         )}
@@ -1436,66 +1361,69 @@ function SummaryCard({ icon, label, value, suffix = "", index = 0 }) {
 function MarksChart({ data }) {
   if (!data || data.length === 0) {
     return (
-      <div className="mb-7 rounded-3xl border border-dashed border-orange-500/50 bg-white/90 p-8 text-center">
-        <Waves size={26} className="mx-auto mb-2 text-orange-500" />
-        <h3 className={`${serif} text-2xl font-medium text-[#123b5d]`}>
+      <div className="mb-6 rounded-3xl border border-dashed border-[#d4d4d8] bg-white p-8 text-center">
+        <div className="mx-auto mb-2.5 grid h-11 w-11 place-items-center rounded-2xl bg-orange-50 text-[#f97316]">
+          <Waves size={22} />
+        </div>
+        <h3 className={`${serif} text-xl font-semibold text-[#111111]`}>
           Daily Marks Analysis
         </h3>
-        <p className="mt-1 text-sm text-slate-500">No marks recorded yet.</p>
+        <p className="mt-1 text-sm text-[#71717a]">No marks recorded yet.</p>
       </div>
     );
   }
 
   const width = 760;
-  const height = 260;
-  const paddingLeft = 50;
-  const paddingRight = 25;
-  const paddingTop = 25;
-  const paddingBottom = 45;
+  const height = 250;
+  const paddingLeft = 48;
+  const paddingRight = 24;
+  const paddingTop = 24;
+  const paddingBottom = 42;
   const chartWidth = width - paddingLeft - paddingRight;
   const chartHeight = height - paddingTop - paddingBottom;
-  const maxMarks = 100;
+  const maxMarks = data[data.length - 1]?.maximumMarks || 50;
+  const ticks = [0, Math.round(maxMarks * 0.25), Math.round(maxMarks * 0.5), Math.round(maxMarks * 0.75), maxMarks];
 
   const barSlotWidth = chartWidth / data.length;
-  const barWidth = Math.min(42, barSlotWidth * 0.62);
+  const barWidth = Math.min(38, barSlotWidth * 0.58);
   const bars = data.map((item, index) => {
-    const barHeight = (item.marks / maxMarks) * chartHeight;
+    const clampedMarks = Math.max(0, Math.min(Number(item.marks) || 0, maxMarks));
+    const barHeight = (clampedMarks / maxMarks) * chartHeight;
     return {
       ...item,
       x: paddingLeft + index * barSlotWidth + (barSlotWidth - barWidth) / 2,
       y: paddingTop + chartHeight - barHeight,
       width: barWidth,
-      height: barHeight,
+      height: Math.max(barHeight, 2),
     };
   });
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.7 }}
-      className="mb-7 rounded-3xl border border-sky-900/10 bg-white/90 p-5 shadow-[0_24px_50px_-34px_rgba(18,59,93,0.2)] sm:p-7"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45 }}
+      className="mb-6 rounded-3xl border border-[#e4e4e7] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6"
     >
-      <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+      <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-linear-to-br from-[#123b5d] to-[#1e638d] text-orange-300">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#111111] text-[#fb923c]">
               <Waves size={18} />
             </span>
-            <h3 className={`${serif} text-2xl font-semibold text-[#123b5d]`}>
+            <h3 className={`${serif} text-xl font-semibold text-[#111111]`}>
               Daily Marks Analysis
             </h3>
           </div>
-          <p className="mt-1.5 text-xs text-slate-500">
-            Your daily Sadhana performance out of 100
+          <p className="mt-1 text-xs text-[#71717a]">
+            Your daily Sadhana performance out of {maxMarks}
           </p>
         </div>
 
-        <div className="rounded-full border border-orange-500/40 bg-orange-500/10 px-4 py-1.5 text-xs text-stone-600">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3.5 py-1.5 text-xs font-medium text-[#3f3f46]">
           Latest{" "}
-          <strong className={`${serif} ml-1 text-lg text-[#123b5d]`}>
-            {data[data.length - 1].marks}/100
+          <strong className={`${serif} text-sm font-semibold tabular-nums text-[#c2410c]`}>
+            {data[data.length - 1].marks}/{maxMarks}
           </strong>
         </div>
       </div>
@@ -1504,12 +1432,12 @@ function MarksChart({ data }) {
         <svg viewBox={`0 0 ${width} ${height}`} className="w-full min-w-[650px]">
           <defs>
             <linearGradient id="sadhanaBars" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.95" />
+              <stop offset="0%" stopColor="#f97316" stopOpacity="0.98" />
+              <stop offset="100%" stopColor="#fb923c" stopOpacity="0.82" />
             </linearGradient>
           </defs>
 
-          {[0, 25, 50, 75, 100].map((value) => {
+          {ticks.map((value) => {
             const y = paddingTop + chartHeight - (value / maxMarks) * chartHeight;
             return (
               <g key={value}>
@@ -1518,11 +1446,11 @@ function MarksChart({ data }) {
                   y1={y}
                   x2={width - paddingRight}
                   y2={y}
-                  stroke="#e7e1d4"
+                  stroke="#f4f4f5"
                   strokeWidth="1"
-                  strokeDasharray="4 5"
+                  strokeDasharray="4 4"
                 />
-                <text x={paddingLeft - 10} y={y + 4} textAnchor="end" fontSize="13" fontWeight="500" fill="#6b7280">
+                <text x={paddingLeft - 10} y={y + 4} textAnchor="end" fontSize="12" fontWeight="500" fill="#71717a">
                   {value}
                 </text>
               </g>
@@ -1536,15 +1464,13 @@ function MarksChart({ data }) {
                 y={bar.y}
                 width={bar.width}
                 height={bar.height}
-                rx="7"
+                rx="8"
                 fill="url(#sadhanaBars)"
-                stroke="#f59e0b"
-                strokeWidth="1"
               />
-              <text x={bar.x + bar.width / 2} y={bar.y - 10} textAnchor="middle" fontSize="13" fontWeight="700" fill="#123b5d">
+              <text x={bar.x + bar.width / 2} y={bar.y - 8} textAnchor="middle" fontSize="12" fontWeight="700" fill="#111111">
                 {bar.marks}
               </text>
-              <text x={bar.x + bar.width / 2} y={height - 17} textAnchor="middle" fontSize="12" fontWeight="500" fill="#6b7280">
+              <text x={bar.x + bar.width / 2} y={height - 15} textAnchor="middle" fontSize="12" fontWeight="500" fill="#71717a">
                 {formatShortDate(bar.date)}
               </text>
             </g>
@@ -1646,20 +1572,20 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
           <NumberInput label="No. of Chanting Rounds" value={formData.rounds} onChange={(v) => updateField("rounds", v)} />
         </div>
 
-        <div className="mt-5 rounded-2xl border border-sky-900/10 bg-[#eff8ff]/70 p-4">
+        <div className="mt-5 rounded-2xl border border-[#e4e4e7] bg-[#fafafa] p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#123b5d]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#3f3f46]">
               Time Taken Per Round
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {validRoundSeconds.length > 0 && (
-                <span className="rounded-full border border-orange-500/30 bg-white px-3 py-1 text-xs font-medium text-slate-600">
+                <span className="rounded-full border border-orange-200 bg-white px-3 py-1 text-xs font-medium text-[#3f3f46]">
                   Total:{" "}
-                  <strong className="text-[#123b5d]">
+                  <strong className="tabular-nums text-[#ea580c]">
                     {formatDurationMS(totalRoundSeconds)}
                   </strong>{" "}
                   · Avg:{" "}
-                  <strong className="text-[#123b5d]">
+                  <strong className="tabular-nums text-[#ea580c]">
                     {formatDurationMS(avgRoundSeconds)}
                   </strong>
                 </span>
@@ -1668,9 +1594,9 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
                 type="button"
                 onClick={addRoundDurationSlot}
                 aria-label="Add round time slot"
-                className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/50 bg-white px-3 py-1.5 text-xs font-semibold text-[#123b5d] transition hover:bg-orange-500 hover:text-white"
+                className="m3-dark-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white"
               >
-                <Plus size={14} />
+                <Plus size={14} className="text-[#fb923c]" />
                 Add Round Time
               </button>
             </div>
@@ -1681,9 +1607,9 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
               {roundSlots.map((slot, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-wrap items-center gap-2.5 rounded-xl border border-sky-900/10 bg-white px-3 py-2.5"
+                  className="flex flex-wrap items-center gap-2.5 rounded-xl border border-[#e4e4e7] bg-white px-3.5 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
                 >
-                  <span className="min-w-[74px] text-xs font-semibold uppercase tracking-wider text-[#123b5d]">
+                  <span className="min-w-[74px] text-xs font-semibold uppercase tracking-wider text-[#111111]">
                     Round {idx + 1}
                   </span>
 
@@ -1696,9 +1622,9 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
                       onChange={(e) =>
                         updateRoundDuration(idx, "minutes", e.target.value)
                       }
-                      className={`${fieldBase} h-9 bg-[#eff8ff] pl-3 pr-11 text-xs focus:bg-white`}
+                      className={`${fieldBase} h-9 pl-3 pr-11 text-xs`}
                     />
-                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">
+                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#71717a]">
                       mins
                     </span>
                   </div>
@@ -1713,9 +1639,9 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
                       onChange={(e) =>
                         updateRoundDuration(idx, "seconds", e.target.value)
                       }
-                      className={`${fieldBase} h-9 bg-[#eff8ff] pl-3 pr-11 text-xs focus:bg-white`}
+                      className={`${fieldBase} h-9 pl-3 pr-11 text-xs`}
                     />
-                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">
+                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#71717a]">
                       secs
                     </span>
                   </div>
@@ -1724,7 +1650,7 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
                     type="button"
                     onClick={() => removeRoundDurationSlot(idx)}
                     aria-label={`Remove round ${idx + 1}`}
-                    className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                    className="ml-auto inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#71717a] transition hover:bg-red-50 hover:text-red-600"
                   >
                     <Trash2 size={15} />
                   </button>
@@ -1732,20 +1658,20 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
               ))}
             </div>
           ) : (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#71717a]">
               Click <strong>+ Add Round Time</strong> to log minutes and seconds for each round.
             </p>
           )}
         </div>
 
-        <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-xl border border-sky-900/10 bg-[#eff8ff] px-4 py-3 transition hover:border-orange-500/60">
+        <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-xl border border-[#d4d4d8] bg-[#fafafa] px-4 py-3 transition hover:border-[#f97316]/60 hover:bg-white">
           <input
             type="checkbox"
             checked={formData.morningProgramAttendance}
             onChange={(e) => updateField("morningProgramAttendance", e.target.checked)}
-            className="h-4 w-4 accent-orange-500"
+            className="h-4 w-4 accent-[#f97316]"
           />
-          <span className="text-sm font-medium text-slate-700">
+          <span className="text-sm font-medium text-[#111111]">
             Attended Morning Program
           </span>
         </label>
@@ -1776,36 +1702,34 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
         </div>
 
         <div className="mt-5">
-          <label className="mb-2 block text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#444746]">
             Reflection Notes
           </label>
           <textarea
-            rows={5}
+            rows={4}
             value={formData.notes}
             onChange={(e) => updateField("notes", e.target.value)}
             placeholder="Key realisations from today's sadhana..."
-            className={`${fieldBase} resize-none bg-[#eff8ff] px-4 py-3 focus:bg-white`}
+            className={`${fieldBase} resize-none px-4 py-3`}
           />
         </div>
       </FormSection>
 
       {marks && (
-        <div className="relative overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_90%_0%,rgba(255,255,255,0.3),transparent_48%),linear-gradient(135deg,#123b5d,#1e638d)] p-6 text-white">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-orange-300">
-                Evaluation
-              </p>
-              <p className="mt-1 text-sm text-white/70">
-                Marks for the selected date, as scored by the backend.
-              </p>
-            </div>
-            <div className={`${serif} text-5xl font-semibold text-orange-300`}>
-              {marks.obtained}
-              <span className="ml-1 font-sans text-base font-normal text-white/50">
-                /{marks.maximum}
-              </span>
-            </div>
+        <div className="flex items-center justify-between gap-4 rounded-2xl bg-[#111111] p-5 text-white shadow-[0_6px_20px_rgba(0,0,0,0.16)]">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#fb923c]">
+              Evaluation
+            </p>
+            <p className="mt-1 text-sm text-zinc-300">
+              Marks for the selected date, scored automatically.
+            </p>
+          </div>
+          <div className={`${serif} text-4xl font-semibold tabular-nums text-[#fb923c]`}>
+            {marks.obtained}
+            <span className="ml-1 text-base font-medium text-zinc-400">
+              /{marks.maximum}
+            </span>
           </div>
         </div>
       )}
@@ -1813,10 +1737,10 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
       <motion.button
         type="submit"
         disabled={submitting}
-        whileTap={{ scale: 0.97 }}
+        whileTap={{ scale: 0.985 }}
         className={`${goldButton} w-full sm:w-auto`}
       >
-        <Send size={18} />
+        <Send size={17} />
         {submitting
           ? "Saving..."
           : editing
@@ -1833,26 +1757,26 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
 function FormSection({ icon, title, description, children }) {
   return (
     <motion.section
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45 }}
-      className="rounded-3xl border border-sky-900/10 bg-white/90 shadow-[0_24px_50px_-36px_rgba(18,59,93,0.2)]"
+      transition={{ duration: 0.35 }}
+      className="rounded-3xl border border-[#e4e4e7] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
     >
-      <div className="rounded-t-3xl border-b border-sky-900/10 bg-linear-to-r from-sky-100/60 to-transparent px-5 py-5 sm:px-7">
-        <div className="flex items-start gap-3.5">
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#123b5d] to-[#1e638d] text-orange-300">
+      <div className="border-b border-[#f4f4f5] px-5 py-4.5 sm:px-6">
+        <div className="flex items-center gap-3.5">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#111111] text-[#fb923c]">
             {icon}
           </div>
           <div>
-            <h3 className={`${serif} text-2xl font-semibold leading-tight text-[#123b5d]`}>
+            <h3 className={`${serif} text-lg font-semibold leading-tight text-[#111111] sm:text-xl`}>
               {title}
             </h3>
-            <p className="mt-1 text-xs text-slate-500">{description}</p>
+            <p className="mt-0.5 text-xs text-[#71717a]">{description}</p>
           </div>
         </div>
       </div>
 
-      <div className="p-5 sm:p-7">{children}</div>
+      <div className="p-5 sm:p-6">{children}</div>
     </motion.section>
   );
 }
@@ -1862,13 +1786,13 @@ function FormSection({ icon, title, description, children }) {
 /* ------------------------------------------------------------------ */
 function ActivityInput({ icon, label, name, duration, onNameChange, onDurationChange }) {
   return (
-    <div className="grid w-full min-w-0 grid-cols-1 items-center gap-3 rounded-2xl border border-stone-900/10 bg-white p-3 transition focus-within:border-orange-500/60 sm:grid-cols-[auto_minmax(140px,170px)_minmax(0,1fr)_minmax(95px,110px)]">
-      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sky-100 text-[#1e638d]">
+    <div className="grid w-full min-w-0 grid-cols-1 items-center gap-3 rounded-2xl border border-[#e4e4e7] bg-[#fafafa] p-3 transition focus-within:border-[#f97316]/60 focus-within:bg-white sm:grid-cols-[auto_minmax(140px,170px)_minmax(0,1fr)_minmax(95px,110px)]">
+      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#f97316]">
         {icon}
       </div>
 
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-slate-700">{label}</p>
+        <p className="truncate text-sm font-semibold text-[#111111]">{label}</p>
       </div>
 
       <input
@@ -1876,7 +1800,7 @@ function ActivityInput({ icon, label, name, duration, onNameChange, onDurationCh
         value={name}
         onChange={(e) => onNameChange(e.target.value)}
         placeholder="Activity name"
-        className={`${fieldBase} h-10 min-w-0 bg-[#eff8ff] px-3 focus:bg-white`}
+        className={`${fieldBase} h-10 min-w-0 bg-white px-3`}
       />
 
       <div className="relative w-full min-w-0">
@@ -1885,9 +1809,9 @@ function ActivityInput({ icon, label, name, duration, onNameChange, onDurationCh
           min="0"
           value={duration}
           onChange={(e) => onDurationChange(e.target.value)}
-          className={`${fieldBase} h-10 bg-[#eff8ff] pl-3 pr-11 focus:bg-white`}
+          className={`${fieldBase} h-10 bg-white pl-3 pr-11`}
         />
-        <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">
+        <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#71717a]">
           mins
         </span>
       </div>
@@ -1901,7 +1825,7 @@ function ActivityInput({ icon, label, name, duration, onNameChange, onDurationCh
 function NumberInput({ label, value, onChange }) {
   return (
     <div>
-      <label className="mb-2 block text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+      <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#3f3f46]">
         {label}
       </label>
       <input
@@ -1909,7 +1833,7 @@ function NumberInput({ label, value, onChange }) {
         min="0"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`${fieldBase} h-11 bg-[#eff8ff] px-3 focus:bg-white`}
+        className={`${fieldBase} h-11 px-3.5`}
       />
     </div>
   );

@@ -4,7 +4,9 @@ export default function ClockPicker({ label, value, onChange }) {
   const [isOpen, setIsOpen] = useState(false);
   const [view, setView] = useState('hours'); // 'hours' or 'minutes'
 
-  const [hours, minutes] = value.split(':').map(Number);
+  const [hoursRaw, minutesRaw] = String(value || "04:30").split(":").map(Number);
+  const hours = Number.isFinite(hoursRaw) ? hoursRaw : 4;
+  const minutes = Number.isFinite(minutesRaw) ? minutesRaw : 30;
 
   const handleSelectNumber = (num) => {
     if (view === 'hours') {
@@ -33,58 +35,69 @@ export default function ClockPicker({ label, value, onChange }) {
   const minutesArray = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
 
   return (
-    // Changed from side-by-side flex to stacked layout (matching your NumberInput style)
-    <div className="flex flex-col w-full">
-      <label className="block text-sm font-medium text-slate-700 mb-2">
+    <div className="flex w-full flex-col">
+      <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#3f3f46]">
         {label}
       </label>
-      
-      {/* Time Display Button - full width with clean height matching inputs */}
-      <button 
+
+      {/* Material Outlined Time Trigger */}
+      <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="w-full h-11 border border-slate-200 rounded-xl px-3 bg-slate-50 font-mono text-slate-800 text-sm shadow-sm hover:bg-white hover:border-blue-500 transition-colors text-left flex items-center justify-between cursor-pointer"
+        className="flex h-11 w-full cursor-pointer items-center justify-between rounded-xl border border-[#d4d4d8] bg-[#fafafa] px-3.5 font-mono text-sm font-medium text-[#111111] transition-all hover:border-[#f97316]/70 hover:bg-white focus:border-[#f97316] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#f97316]/15"
       >
-        <span>{value}</span>
-        <span className="text-xs text-slate-400 font-sans">Select time</span>
+        <span>{value || "Select"}</span>
+        <span className="font-sans text-xs font-semibold text-[#ea580c]">
+          Select
+        </span>
       </button>
 
-      {/* Centered Modal Overlay */}
+      {/* Material 3 Time Picker Dialog */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
           <div className="fixed inset-0" onClick={() => setIsOpen(false)} />
-          
-          <div className="relative z-50 bg-slate-900 text-white rounded-2xl p-6 shadow-2xl flex flex-col items-center w-72 border border-slate-700 animate-in fade-in zoom-in-95 duration-150">
-            
+
+          <div className="relative z-50 flex w-72 flex-col items-center rounded-[28px] border border-[#e4e4e7] bg-white p-6 text-[#111111] shadow-[0_24px_60px_rgba(0,0,0,0.3)]">
+            <p className="mb-3 self-start text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
+              {label}
+            </p>
+
             {/* Header Display Selector */}
-            <div className="flex gap-2 items-center text-3xl font-bold mb-5 font-mono">
-              <button 
+            <div className="mb-5 flex items-center gap-2 font-mono text-3xl font-semibold">
+              <button
                 type="button"
-                onClick={() => setView('hours')} 
-                className={`transition-colors ${view === 'hours' ? 'text-blue-400' : 'text-slate-400 hover:text-slate-200'}`}
+                onClick={() => setView('hours')}
+                className={`rounded-xl px-3 py-1.5 transition-colors ${
+                  view === 'hours'
+                    ? 'bg-orange-100 text-[#ea580c]'
+                    : 'bg-[#f4f4f5] text-[#3f3f46] hover:bg-[#e4e4e7]'
+                }`}
               >
                 {String(hours).padStart(2, '0')}
               </button>
-              <span className="text-slate-500">:</span>
-              <button 
+              <span className="text-[#71717a]">:</span>
+              <button
                 type="button"
-                onClick={() => setView('minutes')} 
-                className={`transition-colors ${view === 'minutes' ? 'text-blue-400' : 'text-slate-400 hover:text-slate-200'}`}
+                onClick={() => setView('minutes')}
+                className={`rounded-xl px-3 py-1.5 transition-colors ${
+                  view === 'minutes'
+                    ? 'bg-orange-100 text-[#ea580c]'
+                    : 'bg-[#f4f4f5] text-[#3f3f46] hover:bg-[#e4e4e7]'
+                }`}
               >
                 {String(minutes).padStart(2, '0')}
               </button>
             </div>
 
             {/* Circular Clock Face Canvas */}
-            <div className="relative w-52 h-52 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center select-none">
-              
-              <div className="absolute w-2 h-2 rounded-full bg-blue-500 z-10" />
-              <div 
-                className="absolute origin-bottom bottom-1/2 left-[calc(50%-1px)] w-0.5 bg-blue-500/60 transition-transform duration-200"
-                style={{ 
-                  height: '78px',
-                  transform: `rotate(${view === 'hours' ? (hours % 12) * 30 : minutes * 6}deg)` 
-                }} 
+            <div className="relative flex h-52 w-52 select-none items-center justify-center rounded-full bg-[#f4f4f5]">
+              <div className="z-10 h-2.5 w-2.5 rounded-full bg-[#f97316]" />
+              <div
+                className="absolute bottom-1/2 left-[calc(50%-1px)] w-0.5 origin-bottom bg-[#f97316]/80 transition-transform duration-200"
+                style={{
+                  height: '76px',
+                  transform: `rotate(${view === 'hours' ? (hours % 12) * 30 : minutes * 6}deg)`
+                }}
               />
 
               {view === 'hours' ? (
@@ -96,8 +109,10 @@ export default function ClockPicker({ label, value, onChange }) {
                       type="button"
                       onClick={() => handleSelectNumber(num === 12 ? 0 : num)}
                       style={getPositionStyles(i, 12)}
-                      className={`absolute w-9 h-9 rounded-full flex items-center justify-center font-semibold text-sm transition-all duration-150 cursor-pointer ${
-                        isSelected ? 'bg-blue-500 text-white shadow-lg scale-110 z-20' : 'text-slate-300 hover:bg-slate-700 hover:text-white'
+                      className={`absolute flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-sm font-semibold transition-all duration-150 ${
+                        isSelected
+                          ? 'z-20 scale-110 bg-[#f97316] text-white shadow-md'
+                          : 'text-[#111111] hover:bg-orange-100'
                       }`}
                     >
                       {num}
@@ -113,8 +128,10 @@ export default function ClockPicker({ label, value, onChange }) {
                       type="button"
                       onClick={() => handleSelectNumber(num)}
                       style={getPositionStyles(i, 12)}
-                      className={`absolute w-9 h-9 rounded-full flex items-center justify-center font-mono text-xs transition-all duration-150 cursor-pointer ${
-                        isSelected ? 'bg-blue-500 text-white shadow-lg scale-110 z-20' : 'text-slate-300 hover:bg-slate-700 hover:text-white'
+                      className={`absolute flex h-9 w-9 cursor-pointer items-center justify-center rounded-full font-mono text-xs font-semibold transition-all duration-150 ${
+                        isSelected
+                          ? 'z-20 scale-110 bg-[#f97316] text-white shadow-md'
+                          : 'text-[#111111] hover:bg-orange-100'
                       }`}
                     >
                       {String(num).padStart(2, '0')}
@@ -123,13 +140,15 @@ export default function ClockPicker({ label, value, onChange }) {
                 })
               )}
             </div>
-            
-            <div className="mt-4 flex items-center justify-between w-full text-xs text-slate-400">
-              <span>Selecting <strong className="text-blue-400 capitalize">{view}</strong></span>
-              <button 
+
+            <div className="mt-5 flex w-full items-center justify-between text-xs text-[#71717a]">
+              <span>
+                Selecting <strong className="capitalize text-[#ea580c]">{view}</strong>
+              </span>
+              <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="text-slate-300 hover:text-white underline cursor-pointer"
+                className="cursor-pointer rounded-full bg-[#111111] px-4 py-1.5 font-semibold text-white transition hover:bg-[#27272a]"
               >
                 Done
               </button>
