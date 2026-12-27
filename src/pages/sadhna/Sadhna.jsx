@@ -109,6 +109,13 @@ function formatDurationMS(totalSeconds) {
   return `${remSecs}s`;
 }
 
+function formatDurationColon(totalSeconds) {
+  const secs = Math.max(0, Math.round(totalSeconds));
+  const mins = Math.floor(secs / 60);
+  const remSecs = String(secs % 60).padStart(2, "0");
+  return `${mins}:${remSecs}`;
+}
+
 function formatDate(dateString) {
   return new Date(`${dateString}T00:00:00`).toLocaleDateString("en-IN", {
     day: "numeric",
@@ -337,10 +344,10 @@ export default function Sadhna() {
             0
           );
           const avgSeconds = Math.round(totalSeconds / roundTimes.length);
-          const perRoundText = roundTimes
-            .map((r, idx) => `R${idx + 1}: ${formatDurationMS(r.minutes * 60 + r.seconds)}`)
-            .join(", ");
-          reportText += `⏱️ Round Times: ${perRoundText} (Total: ${formatDurationMS(totalSeconds)} | Avg: ${formatDurationMS(avgSeconds)})\n`;
+          const perRoundLines = roundTimes
+            .map((r, idx) => `R${idx + 1} - ${formatDurationColon(r.minutes * 60 + r.seconds)},`)
+            .join("\n");
+          reportText += `⏱️ Round Times:\n${perRoundLines}\nTotal: ${formatDurationMS(totalSeconds)} | Avg: ${formatDurationMS(avgSeconds)}\n`;
         }
         reportText += `🌅 Morning Program: ${mp.durationMinutes || 0} mins (Attended: ${mp.attendance ? "Yes" : "No"})\n`;
 
@@ -555,7 +562,7 @@ export default function Sadhna() {
       </SidebarDrawer>
 
       {/* ============================== MAIN ============================= */}
-      <main ref={mainRef} className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+      <main ref={mainRef} className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-6">
         <AnimatePresence>
           {message && (
             <motion.div
@@ -583,17 +590,6 @@ export default function Sadhna() {
         {/* ---------------------- COMPACT TOP HEADER BAR ---------------------- */}
         <header className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4e4e7] bg-white px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.05)] sm:px-5">
           <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-            <button
-              ref={menuButtonRef}
-              type="button"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open menu"
-              aria-expanded={sidebarOpen}
-              aria-controls="sadhna-drawer"
-              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 bg-[#111111] text-white transition hover:bg-zinc-800 lg:hidden"
-            >
-              <Menu size={18} />
-            </button>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-3 py-1 text-xs font-semibold text-white">
               <span className="h-1.5 w-1.5 rounded-full bg-[#f97316]" />
               {formatDate(selectedDate)}
@@ -643,6 +639,42 @@ export default function Sadhna() {
           editing={!!sadhana}
           marks={sadhana?.marks}
         />
+
+        {/* ---------------------- MOBILE FLOATING ACTION BAR ---------------------- */}
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2.5 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={sidebarOpen}
+            aria-controls="sadhna-drawer"
+            className="m3-dark-btn pointer-events-auto inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-zinc-700/80 px-4 py-3 text-[13px] font-semibold text-white shadow-[0_10px_28px_rgba(0,0,0,0.3)] sm:px-5 sm:text-sm"
+          >
+            <Menu size={17} className="text-[#fb923c]" />
+            <span>Menu</span>
+          </button>
+
+          <button
+            type="submit"
+            form="sadhana-form"
+            disabled={submitting}
+            className={`${goldButton} pointer-events-auto shrink-0 whitespace-nowrap px-4! py-3! text-[13px]! shadow-[0_10px_28px_rgba(234,88,12,0.42)] sm:px-5! sm:text-sm!`}
+          >
+            {submitting ? (
+              <LoaderCircle size={17} className="animate-spin" />
+            ) : (
+              <Send size={17} />
+            )}
+            <span>
+              {submitting
+                ? "Saving..."
+                : sadhana
+                  ? "Update Sadhana"
+                  : "Submit Sadhana"}
+            </span>
+          </button>
+        </div>
       </main>
 
       {/* ============================ SHARE MODAL ======================== */}
@@ -1583,7 +1615,7 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form id="sadhana-form" onSubmit={handleSubmit} className="space-y-6">
       <FormSection
         icon={<Moon size={20} />}
         title="Sleep & Wake Routine"
@@ -1607,14 +1639,14 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
           <NumberInput label="No. of Chanting Rounds" value={formData.rounds} onChange={(v) => updateField("rounds", v)} />
         </div>
 
-        <div className="mt-5 rounded-2xl border border-[#e4e4e7] bg-[#fafafa] p-4">
+        <div className="mt-5 rounded-2xl border border-[#e4e4e7] bg-[#fafafa] p-3 sm:p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#3f3f46]">
               Time Taken Per Round
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {validRoundSeconds.length > 0 && (
-                <span className="rounded-full border border-orange-200 bg-white px-3 py-1 text-xs font-medium text-[#3f3f46]">
+                <span className="rounded-full border border-orange-200 bg-white px-2.5 py-1 text-[11px] font-medium text-[#3f3f46] sm:px-3 sm:text-xs">
                   Total:{" "}
                   <strong className="tabular-nums text-[#ea580c]">
                     {formatDurationMS(totalRoundSeconds)}
@@ -1629,7 +1661,7 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
                 type="button"
                 onClick={addRoundDurationSlot}
                 aria-label="Add round time slot"
-                className="m3-dark-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white"
+                className="m3-dark-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-white sm:px-3.5"
               >
                 <Plus size={14} className="text-[#fb923c]" />
                 Add Round Time
@@ -1638,59 +1670,69 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
           </div>
 
           {roundSlots.length > 0 ? (
-            <div className="space-y-2.5">
-              {roundSlots.map((slot, idx) => (
-                <div
-                  key={idx}
-                  className="flex flex-wrap items-center gap-2.5 rounded-xl border border-[#e4e4e7] bg-white px-3.5 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
-                >
-                  <span className="min-w-[74px] text-xs font-semibold uppercase tracking-wider text-[#111111]">
-                    Round {idx + 1}
-                  </span>
-
-                  <div className="relative w-28">
-                    <input
-                      type="number"
-                      min="0"
-                      placeholder="0"
-                      value={slot?.minutes ?? ""}
-                      onChange={(e) =>
-                        updateRoundDuration(idx, "minutes", e.target.value)
-                      }
-                      className={`${fieldBase} h-9 pl-3 pr-11 text-xs`}
-                    />
-                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#71717a]">
-                      mins
-                    </span>
-                  </div>
-
-                  <div className="relative w-28">
-                    <input
-                      type="number"
-                      min="0"
-                      max="59"
-                      placeholder="0"
-                      value={slot?.seconds ?? ""}
-                      onChange={(e) =>
-                        updateRoundDuration(idx, "seconds", e.target.value)
-                      }
-                      className={`${fieldBase} h-9 pl-3 pr-11 text-xs`}
-                    />
-                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#71717a]">
-                      secs
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => removeRoundDurationSlot(idx)}
-                    aria-label={`Remove round ${idx + 1}`}
-                    className="ml-auto inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#71717a] transition hover:bg-red-50 hover:text-red-600"
+            <div className="space-y-2">
+              {roundSlots
+                .map((slot, idx) => ({ slot, idx }))
+                .reverse()
+                .map(({ slot, idx }) => (
+                  <div
+                    key={idx}
+                    className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-1.5 rounded-xl border border-[#e4e4e7] bg-white px-2.5 py-2 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:flex sm:gap-2.5 sm:px-3.5 sm:py-2.5"
                   >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
-              ))}
+                    <span className="inline-flex min-w-[2.25rem] items-center justify-center rounded-lg bg-[#111111] px-2 py-1 text-[11px] font-semibold tracking-wide text-white sm:min-w-[74px] sm:justify-start sm:rounded-none sm:bg-transparent sm:p-0 sm:text-xs sm:uppercase sm:tracking-wider sm:text-[#111111]">
+                      <span className="sm:hidden">R{idx + 1}</span>
+                      <span className="hidden sm:inline">Round {idx + 1}</span>
+                    </span>
+
+                    <div className="relative min-w-0 sm:w-28">
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min="0"
+                        placeholder="0"
+                        aria-label={`Round ${idx + 1} minutes`}
+                        value={slot?.minutes ?? ""}
+                        onChange={(e) =>
+                          updateRoundDuration(idx, "minutes", e.target.value)
+                        }
+                        className={`${fieldBase} h-9 pl-2.5 pr-8 text-xs sm:pl-3 sm:pr-11`}
+                      />
+                      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#71717a] sm:right-2.5 sm:text-[11px]">
+                        <span className="sm:hidden">m</span>
+                        <span className="hidden sm:inline">mins</span>
+                      </span>
+                    </div>
+
+                    <div className="relative min-w-0 sm:w-28">
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min="0"
+                        max="59"
+                        placeholder="0"
+                        aria-label={`Round ${idx + 1} seconds`}
+                        value={slot?.seconds ?? ""}
+                        onChange={(e) =>
+                          updateRoundDuration(idx, "seconds", e.target.value)
+                        }
+                        className={`${fieldBase} h-9 pl-2.5 pr-8 text-xs sm:pl-3 sm:pr-11`}
+                      />
+                      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#71717a] sm:right-2.5 sm:text-[11px]">
+                        <span className="sm:hidden">s</span>
+                        <span className="hidden sm:inline">secs</span>
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => removeRoundDurationSlot(idx)}
+                      aria-label={`Remove round ${idx + 1}`}
+                      className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#71717a] transition hover:bg-red-50 hover:text-red-600 sm:ml-auto"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                ))}
             </div>
           ) : (
             <p className="text-xs text-[#71717a]">
@@ -1773,7 +1815,7 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
         type="submit"
         disabled={submitting}
         whileTap={{ scale: 0.985 }}
-        className={`${goldButton} w-full sm:w-auto`}
+        className={`${goldButton} w-full sm:w-auto max-lg:hidden`}
       >
         <Send size={17} />
         {submitting
