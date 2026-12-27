@@ -22,6 +22,8 @@ import {
   MessageCircle,
   ExternalLink,
   Unlink,
+  Plus,
+  Trash2,
 } from "lucide-react";
 
 import {
@@ -84,6 +86,34 @@ const getStoredUserAvatar = () => {
 function createActivityArray(name, duration) {
   if (!name && (!duration || Number(duration) === 0)) return [];
   return [{ activityName: name || "", durationMinutes: Number(duration) || 0 }];
+}
+
+function normalizeRoundDurations(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((entry) => {
+      if (typeof entry === "number" || typeof entry === "string") {
+        const totalSec = Math.max(0, Math.round((Number(entry) || 0) * 60));
+        return { minutes: Math.floor(totalSec / 60), seconds: totalSec % 60 };
+      }
+      if (!entry || typeof entry !== "object") {
+        return { minutes: 0, seconds: 0 };
+      }
+      const rawMins = Math.max(0, Math.trunc(Number(entry.minutes) || 0));
+      const rawSecs = Math.max(0, Math.trunc(Number(entry.seconds) || 0));
+      const totalSec = rawMins * 60 + rawSecs;
+      return { minutes: Math.floor(totalSec / 60), seconds: totalSec % 60 };
+    })
+    .filter((entry) => entry.minutes > 0 || entry.seconds > 0);
+}
+
+function formatDurationMS(totalSeconds) {
+  const secs = Math.max(0, Math.round(totalSeconds));
+  const mins = Math.floor(secs / 60);
+  const remSecs = secs % 60;
+  if (mins > 0 && remSecs > 0) return `${mins}m ${remSecs}s`;
+  if (mins > 0) return `${mins}m`;
+  return `${remSecs}s`;
 }
 
 function formatDate(dateString) {
@@ -180,6 +210,7 @@ export default function Sadhna() {
           durationMinutes: Number(formData.morningProgramDuration) || 0,
         },
         chantingRounds: Number(formData.rounds) || 0,
+        roundDurations: normalizeRoundDurations(formData.roundDurations),
         activities: {
           hearing: createActivityArray(formData.hearing, formData.hearingDuration),
           reading: createActivityArray(formData.reading, formData.readingDuration),
@@ -303,6 +334,18 @@ export default function Sadhna() {
 
         reportText += `⏰ Sleep: Wake ${sleep.wakeUpTime || "—"} | Sleep ${sleep.sleepTime || "—"}\n`;
         reportText += `📿 Chanting: ${data.chantingRounds || 0} rounds (${mp.chantStartTime || "—"} - ${mp.chantEndTime || "—"})\n`;
+        const roundTimes = normalizeRoundDurations(data.roundDurations);
+        if (roundTimes.length > 0) {
+          const totalSeconds = roundTimes.reduce(
+            (sum, r) => sum + r.minutes * 60 + r.seconds,
+            0
+          );
+          const avgSeconds = Math.round(totalSeconds / roundTimes.length);
+          const perRoundText = roundTimes
+            .map((r, idx) => `R${idx + 1}: ${formatDurationMS(r.minutes * 60 + r.seconds)}`)
+            .join(", ");
+          reportText += `⏱️ Round Times: ${perRoundText} (Total: ${formatDurationMS(totalSeconds)} | Avg: ${formatDurationMS(avgSeconds)})\n`;
+        }
         reportText += `🌅 Morning Program: ${mp.durationMinutes || 0} mins (Attended: ${mp.attendance ? "Yes" : "No"})\n`;
 
         if (acts.hearing?.length && acts.hearing[0].activityName) {
@@ -351,6 +394,7 @@ export default function Sadhna() {
         morningProgramAttendance: false,
         morningProgramDuration: 60,
         rounds: 0,
+        roundDurations: [],
         hearing: "",
         hearingDuration: 0,
         reading: "",
@@ -376,6 +420,10 @@ export default function Sadhna() {
       morningProgramAttendance: sadhana.morningProgram?.attendance || false,
       morningProgramDuration: sadhana.morningProgram?.durationMinutes || 0,
       rounds: sadhana.chantingRounds || 0,
+      roundDurations: normalizeRoundDurations(sadhana.roundDurations).map((r) => ({
+        minutes: r.minutes ? String(r.minutes) : "",
+        seconds: r.seconds ? String(r.seconds) : "",
+      })),
       hearing: sadhana.activities?.hearing?.[0]?.activityName || "",
       hearingDuration: sadhana.activities?.hearing?.[0]?.durationMinutes || 0,
       reading: sadhana.activities?.reading?.[0]?.activityName || "",
@@ -1521,6 +1569,53 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
+  const addRoundDurationSlot = () => {
+    setFormData((prev) => ({
+      ...prev,
+      roundDurations: [
+        ...(Array.isArray(prev.roundDurations) ? prev.roundDurations : []),
+        { minutes: "", seconds: "" },
+      ],
+    }));
+  };
+
+  const updateRoundDuration = (index, part, value) => {
+    setFormData((prev) => {
+      const nextDurations = Array.isArray(prev.roundDurations)
+        ? [...prev.roundDurations]
+        : [];
+      const current = nextDurations[index] || { minutes: "", seconds: "" };
+      nextDurations[index] = { ...current, [part]: value };
+      return { ...prev, roundDurations: nextDurations };
+    });
+  };
+
+  const removeRoundDurationSlot = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      roundDurations: (Array.isArray(prev.roundDurations)
+        ? prev.roundDurations
+        : []
+      ).filter((_, idx) => idx !== index),
+    }));
+  };
+
+  const roundSlots = Array.isArray(formData.roundDurations)
+    ? formData.roundDurations
+    : [];
+  const validRoundSeconds = roundSlots
+    .map(
+      (r) =>
+        Math.max(0, Math.trunc(Number(r?.minutes) || 0)) * 60 +
+        Math.max(0, Math.trunc(Number(r?.seconds) || 0))
+    )
+    .filter((s) => s > 0);
+  const totalRoundSeconds = validRoundSeconds.reduce((sum, s) => sum + s, 0);
+  const avgRoundSeconds =
+    validRoundSeconds.length > 0
+      ? Math.round(totalRoundSeconds / validRoundSeconds.length)
+      : 0;
+
   const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit(formData);
@@ -1548,7 +1643,99 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
           <ClockPicker label="Chant Start Time" value={formData.chantStartTime} onChange={(v) => updateField("chantStartTime", v)} />
           <ClockPicker label="Chant End Time" value={formData.chantEndTime} onChange={(v) => updateField("chantEndTime", v)} />
           <NumberInput label="Program Duration (mins)" value={formData.morningProgramDuration} onChange={(v) => updateField("morningProgramDuration", v)} />
-          <NumberInput label="Chanting Rounds" value={formData.rounds} onChange={(v) => updateField("rounds", v)} />
+          <NumberInput label="No. of Chanting Rounds" value={formData.rounds} onChange={(v) => updateField("rounds", v)} />
+        </div>
+
+        <div className="mt-5 rounded-2xl border border-sky-900/10 bg-[#eff8ff]/70 p-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#123b5d]">
+              Time Taken Per Round
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {validRoundSeconds.length > 0 && (
+                <span className="rounded-full border border-orange-500/30 bg-white px-3 py-1 text-xs font-medium text-slate-600">
+                  Total:{" "}
+                  <strong className="text-[#123b5d]">
+                    {formatDurationMS(totalRoundSeconds)}
+                  </strong>{" "}
+                  · Avg:{" "}
+                  <strong className="text-[#123b5d]">
+                    {formatDurationMS(avgRoundSeconds)}
+                  </strong>
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={addRoundDurationSlot}
+                aria-label="Add round time slot"
+                className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/50 bg-white px-3 py-1.5 text-xs font-semibold text-[#123b5d] transition hover:bg-orange-500 hover:text-white"
+              >
+                <Plus size={14} />
+                Add Round Time
+              </button>
+            </div>
+          </div>
+
+          {roundSlots.length > 0 ? (
+            <div className="space-y-2.5">
+              {roundSlots.map((slot, idx) => (
+                <div
+                  key={idx}
+                  className="flex flex-wrap items-center gap-2.5 rounded-xl border border-sky-900/10 bg-white px-3 py-2.5"
+                >
+                  <span className="min-w-[74px] text-xs font-semibold uppercase tracking-wider text-[#123b5d]">
+                    Round {idx + 1}
+                  </span>
+
+                  <div className="relative w-28">
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="0"
+                      value={slot?.minutes ?? ""}
+                      onChange={(e) =>
+                        updateRoundDuration(idx, "minutes", e.target.value)
+                      }
+                      className={`${fieldBase} h-9 bg-[#eff8ff] pl-3 pr-11 text-xs focus:bg-white`}
+                    />
+                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">
+                      mins
+                    </span>
+                  </div>
+
+                  <div className="relative w-28">
+                    <input
+                      type="number"
+                      min="0"
+                      max="59"
+                      placeholder="0"
+                      value={slot?.seconds ?? ""}
+                      onChange={(e) =>
+                        updateRoundDuration(idx, "seconds", e.target.value)
+                      }
+                      className={`${fieldBase} h-9 bg-[#eff8ff] pl-3 pr-11 text-xs focus:bg-white`}
+                    />
+                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">
+                      secs
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => removeRoundDurationSlot(idx)}
+                    aria-label={`Remove round ${idx + 1}`}
+                    className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-slate-500">
+              Click <strong>+ Add Round Time</strong> to log minutes and seconds for each round.
+            </p>
+          )}
         </div>
 
         <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-xl border border-sky-900/10 bg-[#eff8ff] px-4 py-3 transition hover:border-orange-500/60">
@@ -1646,10 +1833,9 @@ function SadhanaForm({ initialData, onSubmit, submitting, editing, marks }) {
 function FormSection({ icon, title, description, children }) {
   return (
     <motion.section
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.6 }}
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45 }}
       className="rounded-3xl border border-sky-900/10 bg-white/90 shadow-[0_24px_50px_-36px_rgba(18,59,93,0.2)]"
     >
       <div className="rounded-t-3xl border-b border-sky-900/10 bg-linear-to-r from-sky-100/60 to-transparent px-5 py-5 sm:px-7">

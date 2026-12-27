@@ -9,7 +9,6 @@ import {
   Clock3,
   LogOut,
   Search,
-  Settings2,
   ShieldCheck,
   Users,
   X,
@@ -19,14 +18,6 @@ const API_BASE_URL =
   import.meta.env.VITE_SADHNA_API_URL || "http://localhost:4000";
 
 const getToday = () => new Date().toISOString().split("T")[0];
-const MARKS_SETTINGS_KEY = "sadhna-marks-settings";
-const defaultMarksSettings = {
-  hearing: 20,
-  reading: 20,
-  preaching: 20,
-  devotionalServices: 20,
-  morningProgram: 20,
-};
 
 const formatDate = (value) =>
   value
@@ -145,6 +136,36 @@ function RecordDetail({ record, student, onClose }) {
               {record?.chantingRounds ?? 0}
             </p>
           </div>
+          {Array.isArray(record?.roundDurations) &&
+            record.roundDurations.some(
+              (r) => Number(r?.minutes) > 0 || Number(r?.seconds) > 0
+            ) && (
+              <div className="sm:col-span-2 rounded-2xl bg-white p-4 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#173f5f]/50">
+                  Time taken per round
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {record.roundDurations.map((r, idx) => {
+                    const mins = Number(r?.minutes) || 0;
+                    const secs = Number(r?.seconds) || 0;
+                    const label =
+                      mins > 0 && secs > 0
+                        ? `${mins}m ${secs}s`
+                        : mins > 0
+                          ? `${mins}m`
+                          : `${secs}s`;
+                    return (
+                      <span
+                        key={idx}
+                        className="rounded-xl border border-[#173f5f]/10 bg-[#f8fcff] px-2.5 py-1 text-xs font-medium text-[#173f5f]"
+                      >
+                        R{idx + 1}: {label}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           <div className="rounded-2xl bg-white p-4 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#173f5f]/50">
               Sleep and wake
@@ -253,17 +274,6 @@ export default function AdminDashboard() {
   const [date, setDate] = useState(getToday());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showMarksSettings, setShowMarksSettings] = useState(false);
-  const [marksSettings, setMarksSettings] = useState(() => {
-    try {
-      return {
-        ...defaultMarksSettings,
-        ...JSON.parse(localStorage.getItem(MARKS_SETTINGS_KEY)),
-      };
-    } catch {
-      return defaultMarksSettings;
-    }
-  });
 
   useEffect(() => {
     let storedUser;
@@ -355,7 +365,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-[linear-gradient(135deg,#edf8ff_0%,#ffffff_48%,#e8f5fb_100%)] lg:flex">
-      <SideBar onMarksSettings={() => setShowMarksSettings(true)} />
+      <SideBar />
     <main className="min-w-0 flex-1 px-4 py-8 text-[#173f5f] sm:px-8 lg:px-12">
       
       <div className="mx-auto max-w-7xl">
@@ -468,91 +478,9 @@ export default function AdminDashboard() {
           onClose={() => setSelectedRecord(null)}
         />
       )}
-      {showMarksSettings && (
-        <MarksSettings
-          settings={marksSettings}
-          onChange={setMarksSettings}
-          onClose={() => setShowMarksSettings(false)}
-          onSave={() => {
-            localStorage.setItem(MARKS_SETTINGS_KEY, JSON.stringify(marksSettings));
-            setShowMarksSettings(false);
-          }}
-        />
-      )}
     </main></div>
   );
 }
-
-const MarksSettings = ({ settings, onChange, onClose, onSave }) => (
-  <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#08243d]/50 p-0 backdrop-blur-sm sm:items-center sm:p-6">
-    <section className="w-full max-w-xl rounded-t-3xl bg-[#f8fcff] p-6 shadow-2xl sm:rounded-3xl">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-600">
-            Marks settings
-          </p>
-          <h2 className="mt-1 text-2xl font-semibold text-[#173f5f]">
-            Customize activity marks
-          </h2>
-          <p className="mt-2 text-sm text-[#173f5f]/60">
-            Set the maximum marks for each activity. The total is shown below.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-full p-2 text-[#173f5f]/60 hover:bg-[#173f5f]/10"
-          aria-label="Close marks settings"
-        >
-          <X size={20} />
-        </button>
-      </div>
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        {[
-          ["hearing", "Hearing"],
-          ["reading", "Reading"],
-          ["preaching", "Preaching"],
-          ["devotionalServices", "Devotional service"],
-          ["morningProgram", "Morning program"],
-        ].map(([key, label]) => (
-          <label key={key} className="rounded-2xl border border-[#173f5f]/10 bg-white p-4">
-            <span className="block text-sm font-semibold text-[#173f5f]">{label}</span>
-            <span className="mt-2 flex items-center gap-2">
-              <input
-                type="number"
-                min="0"
-                max="100"
-                value={settings[key]}
-                onChange={(event) =>
-                  onChange({
-                    ...settings,
-                    [key]: Math.max(0, Math.min(100, Number(event.target.value) || 0)),
-                  })
-                }
-                className="w-full rounded-xl border border-[#173f5f]/10 px-3 py-2 text-lg font-semibold text-[#173f5f] outline-none focus:border-orange-400"
-              />
-              <span className="text-sm text-[#173f5f]/50">marks</span>
-            </span>
-          </label>
-        ))}
-      </div>
-      <div className="mt-5 flex items-center justify-between rounded-2xl bg-orange-50 px-4 py-3">
-        <span className="text-sm font-semibold text-[#173f5f]">Total maximum marks</span>
-        <strong className="text-xl text-orange-600">
-          {Object.values(settings).reduce((total, value) => total + Number(value || 0), 0)}
-        </strong>
-      </div>
-      <div className="mt-6 flex justify-end gap-3">
-        <button type="button" onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm font-semibold text-[#173f5f]/65 hover:bg-[#173f5f]/10">
-          Cancel
-        </button>
-        <button type="button" onClick={onSave} className="rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600">
-          Save settings
-        </button>
-      </div>
-    </section>
-  </div>
-);
 
 const ProfileCard = ({ user, date, selected, onClick, onDateSelect }) => {
   const record = user.sadhana?.find((sadhanaRecord) => sadhanaRecord.date === date);
@@ -758,7 +686,7 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
   );
 };
 
-const SideBar = ({ onMarksSettings }) => {
+const SideBar = () => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -809,14 +737,6 @@ const SideBar = ({ onMarksSettings }) => {
               {label}
             </NavLink>
           ))}
-          <button
-            type="button"
-            onClick={onMarksSettings}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-white/75 transition hover:bg-white/10 hover:text-white"
-          >
-            <Settings2 size={18} />
-            Marks settings
-          </button>
         </nav>
       </div>
 
