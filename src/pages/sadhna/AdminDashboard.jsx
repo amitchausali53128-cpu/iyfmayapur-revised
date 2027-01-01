@@ -1,5 +1,6 @@
 import { createElement, useEffect, useId, useMemo, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { clearAuthSession, getValidToken } from "./utils/authSession";
 import {
   Activity,
   BarChart3,
@@ -52,7 +53,7 @@ const getSadhanaRecords = (response) => {
 };
 
 async function adminRequest(path, options = {}) {
-  const token = localStorage.getItem("token");
+  const token = getValidToken();
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     headers: {
@@ -63,6 +64,9 @@ async function adminRequest(path, options = {}) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
+    if (response.status === 401) {
+      clearAuthSession();
+    }
     const error = new Error(
       data.message || "Unable to load admin dashboard data.",
     );
@@ -284,7 +288,7 @@ export default function AdminDashboard() {
     } catch {
       storedUser = null;
     }
-    if (!localStorage.getItem("token") || storedUser?.role !== "admin") {
+    if (!getValidToken() || storedUser?.role !== "admin") {
       navigate("/login", { replace: true });
       return;
     }
@@ -327,7 +331,13 @@ export default function AdminDashboard() {
           totalUsers: responseSummary.totalUsers ?? studentsWithSadhana.length,
         });
       })
-      .catch((requestError) => setError(requestError.message))
+      .catch((requestError) => {
+        if (requestError.status === 401) {
+          navigate("/login", { replace: true });
+          return;
+        }
+        setError(requestError.message);
+      })
       .finally(() => setLoading(false));
   }, [navigate]);
 
@@ -360,6 +370,10 @@ export default function AdminDashboard() {
   };
 
 
+
+  if (!getValidToken()) {
+    return null;
+  }
 
   if (loading) {
     return (
@@ -718,9 +732,7 @@ const SideBar = () => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    window.dispatchEvent(new Event("auth-change"));
+    clearAuthSession();
     navigate("/login", { replace: true });
   };
 

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { cloudinaryAsset } from "../../lib/cloudinary";
 import ClockPicker from "./components/ClockPicker";
 import SadhuChatbot from "./components/SadhuChatbot";
 import SidebarDrawer from "../../assets/components/SidebarDrawer";
+import { getValidToken } from "./utils/authSession";
 
 import {
   BookOpen,
@@ -142,6 +144,8 @@ function formatShortDate(dateString) {
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 export default function Sadhna() {
+  const navigate = useNavigate();
+  const [hasValidSession, setHasValidSession] = useState(() => Boolean(getValidToken()));
   const today = getToday();
   const [selectedDate, setSelectedDate] = useState(today);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -166,8 +170,29 @@ export default function Sadhna() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const verifySession = () => {
+      const valid = Boolean(getValidToken());
+      setHasValidSession(valid);
+      if (!valid) {
+        navigate("/login", { replace: true });
+      }
+    };
+
+    verifySession();
+    window.addEventListener("auth-change", verifySession);
+    window.addEventListener("storage", verifySession);
+    window.addEventListener("focus", verifySession);
+    return () => {
+      window.removeEventListener("auth-change", verifySession);
+      window.removeEventListener("storage", verifySession);
+      window.removeEventListener("focus", verifySession);
+    };
+  }, [navigate]);
+
+  useEffect(() => {
+    if (!hasValidSession) return;
     loadReportData();
-  }, []);
+  }, [hasValidSession]);
 
   const loadReportData = async ({ skipLoader = false } = {}) => {
     try {
@@ -184,11 +209,12 @@ export default function Sadhna() {
   };
 
   useEffect(() => {
+    if (!hasValidSession) return;
     loadSadhanaForDate(selectedDate, {
       silent: hasLoadedOnce,
       skipLoader: hasLoadedOnce,
     });
-  }, [selectedDate]);
+  }, [selectedDate, hasValidSession]);
 
   const loadSadhanaForDate = async (
     date,
@@ -316,6 +342,7 @@ export default function Sadhna() {
   }, []);
 
   useEffect(() => {
+    if (!hasValidSession) return undefined;
     let active = true;
     getTelegramLink()
       .then((res) => {
@@ -332,7 +359,7 @@ export default function Sadhna() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [hasValidSession]);
   
   /* ---------------------------- sharing --------------------------- */
   const [showShareModal, setShowShareModal] = useState(false);
@@ -494,6 +521,10 @@ export default function Sadhna() {
       notes: sadhana.reflectionNotes || "",
     };
   }, [sadhana]);
+
+  if (!hasValidSession) {
+    return null;
+  }
 
   if (loading && !hasLoadedOnce) {
     return (

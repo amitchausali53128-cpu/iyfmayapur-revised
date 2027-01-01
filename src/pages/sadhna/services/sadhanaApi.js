@@ -1,13 +1,11 @@
+import { clearAuthSession, getValidToken } from "../utils/authSession";
+
 const API_BASE_URL =
   import.meta.env.VITE_SADHNA_API_URL || "http://localhost:4000";
 
-const getToken = () => {
-  return localStorage.getItem("token");
-};
-
 const apiRequest = async (url, options = {}) => {
   const { skipLoader = false, headers: customHeaders = {}, ...fetchOptions } = options;
-  const token = getToken();
+  const token = getValidToken();
 
   const response = await fetch(`${API_BASE_URL}${url}`, {
     ...fetchOptions,
@@ -27,6 +25,9 @@ const apiRequest = async (url, options = {}) => {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
+    if (response.status === 401) {
+      clearAuthSession();
+    }
     const error = new Error(data.message || "Something went wrong");
     error.status = response.status;
     throw error;

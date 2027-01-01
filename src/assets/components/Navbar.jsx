@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { cloudinaryAsset } from "../../lib/cloudinary";
 import { NavLink, useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
+import { clearAuthSession, getValidToken } from "../../pages/sadhna/utils/authSession";
 
 const MENU_ITEMS = [
   { name: "Home", path: "/" },
@@ -18,26 +19,26 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(localStorage.getItem("token")));
+  const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(getValidToken()));
   const navigate = useNavigate();
 
   useEffect(() => {
-    const syncAuth = () => setIsAuthenticated(Boolean(localStorage.getItem("token")));
+    const syncAuth = () => setIsAuthenticated(Boolean(getValidToken()));
     window.addEventListener("auth-change", syncAuth);
     window.addEventListener("storage", syncAuth);
+    window.addEventListener("focus", syncAuth);
     syncAuth();
     return () => {
       window.removeEventListener("auth-change", syncAuth);
       window.removeEventListener("storage", syncAuth);
+      window.removeEventListener("focus", syncAuth);
     };
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    clearAuthSession();
     setIsAuthenticated(false);
     setMenuOpen(false);
-    window.dispatchEvent(new Event("auth-change"));
     navigate("/");
   };
 
