@@ -1825,3 +1825,25 @@ progress.spiritual-spinner:indeterminate {
     display: none;
   }
 }
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog:modal::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(7, 27, 44, 0.68);
+  backdrop-filter: blur(8px);
+}
+
+dialog.sadhu-chat-panel::backdrop {
+  display: none;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+dialog.sadhu-chat-panel:is([open], :popover-open) {
+  display: flex;
+  flex-direction: column;
+}

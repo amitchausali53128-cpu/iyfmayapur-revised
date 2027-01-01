@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { cloudinaryAsset } from "../../lib/cloudinary";
 import ClockPicker from "./components/ClockPicker";
+import SadhuChatbot from "./components/SadhuChatbot";
 import SidebarDrawer from "../../assets/components/SidebarDrawer";
 
 import {
@@ -56,7 +57,13 @@ const goldButton =
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
-const getToday = () => new Date().toISOString().split("T")[0];
+const getToday = () =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
 
 const getStoredUserName = () => {
   try {
@@ -153,6 +160,7 @@ export default function Sadhna() {
   });
 
   const [loading, setLoading] = useState(true);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -161,11 +169,11 @@ export default function Sadhna() {
     loadReportData();
   }, []);
 
-  const loadReportData = async () => {
+  const loadReportData = async ({ skipLoader = false } = {}) => {
     try {
       const [graphResponse, summaryResponse] = await Promise.all([
-        getMarksGraph(),
-        getMarksSummary(),
+        getMarksGraph({ skipLoader }),
+        getMarksSummary({ skipLoader }),
       ]);
       setGraphData(graphResponse);
       setSummary(summaryResponse);
@@ -176,21 +184,34 @@ export default function Sadhna() {
   };
 
   useEffect(() => {
-    loadSadhanaForDate(selectedDate);
+    loadSadhanaForDate(selectedDate, {
+      silent: hasLoadedOnce,
+      skipLoader: hasLoadedOnce,
+    });
   }, [selectedDate]);
 
-  const loadSadhanaForDate = async (date) => {
+  const loadSadhanaForDate = async (
+    date,
+    { silent = false, skipLoader = false } = {}
+  ) => {
     try {
-      setLoading(true);
-      setError("");
-      setMessage("");
-      const response = await getSadhanaByDate(date);
+      if (!silent) {
+        setLoading(true);
+        setError("");
+        setMessage("");
+      }
+      const response = await getSadhanaByDate(date, {
+        skipLoader: silent || skipLoader,
+      });
       setSadhana(response);
     } catch {
       // 404 means nothing submitted for this date yet
       setSadhana(null);
     } finally {
-      setLoading(false);
+      setHasLoadedOnce(true);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   };
 
@@ -249,6 +270,36 @@ export default function Sadhna() {
 
   /* ---------------------------- connectToAdmin --------------------------- */
   const [showConnectModal, setShowConnectModal] = useState(false);
+
+  /* ---------------------------- Sadhu Chatbot ---------------------------- */
+  const [showSadhuChat, setShowSadhuChat] = useState(false);
+
+  const handleSadhuSadhanaUpdated = useCallback(
+    async (mutatedDates = []) => {
+      const singleMutatedDate =
+        Array.isArray(mutatedDates) &&
+        mutatedDates.length === 1 &&
+        /^\d{4}-\d{2}-\d{2}$/.test(mutatedDates[0])
+          ? mutatedDates[0]
+          : null;
+
+      await loadReportData({ skipLoader: true });
+      if (singleMutatedDate && singleMutatedDate !== selectedDate) {
+        setSelectedDate(singleMutatedDate);
+      } else {
+        await loadSadhanaForDate(selectedDate, {
+          silent: true,
+          skipLoader: true,
+        });
+      }
+      setMessage(
+        singleMutatedDate
+          ? `Sadhu updated your Sadhana for ${formatDate(singleMutatedDate)}.`
+          : "Sadhu updated your Sadhana record."
+      );
+    },
+    [selectedDate]
+  );
 
   /* ---------------------------- linkTelegram ---------------------------- */
   const [showTelegramModal, setShowTelegramModal] = useState(false);
@@ -444,7 +495,7 @@ export default function Sadhna() {
     };
   }, [sadhana]);
 
-  if (loading) {
+  if (loading && !hasLoadedOnce) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#fafafa] font-['Plus_Jakarta_Sans','Poppins',system-ui,sans-serif]">
         <div className="flex flex-col items-center gap-3 rounded-3xl border border-[#e4e4e7] bg-white px-8 py-7 shadow-[0_2px_10px_rgba(0,0,0,0.06)]">
@@ -800,6 +851,41 @@ export default function Sadhna() {
           />
         )}
       </AnimatePresence>
+
+      {/* Floating Sadhu chat launcher icon button */}
+      <button
+        type="button"
+        onClick={() => setShowSadhuChat((prev) => !prev)}
+        aria-label={showSadhuChat ? "Close chat with Sadhu" : "Chat with Sadhu"}
+        aria-expanded={showSadhuChat}
+        className="fixed bottom-20 right-4 z-40 grid h-14 w-14 cursor-pointer place-items-center rounded-full border border-zinc-800/80 bg-[#111111] text-white shadow-[0_14px_34px_rgba(17,17,17,0.28)] transition duration-200 hover:-translate-y-0.5 hover:border-[#f97316]/60 hover:shadow-[0_18px_40px_rgba(249,115,22,0.32)] active:scale-[0.98] lg:bottom-6 lg:right-6"
+      >
+        <span className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-[#f97316] to-[#ea580c] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_4px_12px_rgba(249,115,22,0.38)]">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            className="h-5 w-5"
+          >
+            <path
+              d="M4 11.5C4 7.358 7.582 4 12 4s8 3.358 8 7.5-3.582 7.5-8 7.5c-1.17 0-2.283-.235-3.287-.658L4.7 19.7a.55.55 0 0 1-.698-.69l1.073-3.255A7.18 7.18 0 0 1 4 11.5Z"
+              fill="currentColor"
+            />
+            <circle cx="9" cy="11.5" r="1.15" fill="#111111" />
+            <circle cx="12" cy="11.5" r="1.15" fill="#111111" />
+            <circle cx="15" cy="11.5" r="1.15" fill="#111111" />
+          </svg>
+          <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-[#111111] bg-emerald-400" />
+        </span>
+      </button>
+
+      <SadhuChatbot
+        open={showSadhuChat}
+        onClose={() => setShowSadhuChat(false)}
+        userName={username}
+        selectedDate={selectedDate}
+        onSadhanaUpdated={handleSadhuSadhanaUpdated}
+      />
     </div>
   );
 }

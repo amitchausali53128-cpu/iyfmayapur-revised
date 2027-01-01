@@ -6,26 +6,30 @@ const getToken = () => {
 };
 
 const apiRequest = async (url, options = {}) => {
+  const { skipLoader = false, headers: customHeaders = {}, ...fetchOptions } = options;
   const token = getToken();
 
   const response = await fetch(`${API_BASE_URL}${url}`, {
-    ...options,
+    ...fetchOptions,
 
     headers: {
       "Content-Type": "application/json",
+      ...(skipLoader ? { "x-skip-loader": "true" } : {}),
       ...(token
         ? {
             Authorization: `Bearer ${token}`,
           }
         : {}),
-      ...(options.headers || {}),
+      ...customHeaders,
     },
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.message || "Something went wrong");
+    const error = new Error(data.message || "Something went wrong");
+    error.status = response.status;
+    throw error;
   }
 
   return data;
@@ -33,8 +37,8 @@ const apiRequest = async (url, options = {}) => {
 
 
 // Get sadhana for a particular date
-export const getSadhanaByDate = async (date) => {
-  return apiRequest(`/api/sadhana/${date}`);
+export const getSadhanaByDate = async (date, { skipLoader = false } = {}) => {
+  return apiRequest(`/api/sadhana/${date}`, { skipLoader });
 };
 
 
@@ -57,14 +61,14 @@ export const updateSadhana = async (date, data) => {
 
 
 // Get all marks for graph
-export const getMarksGraph = async () => {
-  return apiRequest("/api/reports/marks-graph");
+export const getMarksGraph = async ({ skipLoader = false } = {}) => {
+  return apiRequest("/api/reports/marks-graph", { skipLoader });
 };
 
 
 // Get marks summary
-export const getMarksSummary = async () => {
-  return apiRequest("/api/reports/marks-summary");
+export const getMarksSummary = async ({ skipLoader = false } = {}) => {
+  return apiRequest("/api/reports/marks-summary", { skipLoader });
 };
 
 //Get all admins
@@ -109,5 +113,30 @@ export const generateTelegramLinkToken = async () => {
 export const unlinkTelegram = async () => {
   return apiRequest("/api/user/telegram", {
     method: "DELETE",
+  });
+};
+
+// Get Sadhu portal chatbot conversation history
+export const getSadhuChatHistory = async () => {
+  return apiRequest("/api/chat/sadhu", { skipLoader: true });
+};
+
+// Send a message to Sadhu in the Sadhna portal
+export const sendSadhuChatMessage = async (message, selectedDate = null) => {
+  return apiRequest("/api/chat/sadhu", {
+    method: "POST",
+    skipLoader: true,
+    body: JSON.stringify({
+      message,
+      ...(selectedDate ? { selectedDate } : {}),
+    }),
+  });
+};
+
+// Clear Sadhu portal chatbot conversation history
+export const clearSadhuChatHistory = async () => {
+  return apiRequest("/api/chat/sadhu", {
+    method: "DELETE",
+    skipLoader: true,
   });
 };

@@ -1,4 +1,4 @@
-import { createElement, useEffect, useMemo, useState } from "react";
+import { createElement, useEffect, useId, useMemo, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   Activity,
@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock3,
+  LoaderCircle,
   LogOut,
   Search,
   ShieldCheck,
@@ -71,18 +72,18 @@ async function adminRequest(path, options = {}) {
   return data;
 }
 
-function StatCard({ icon: Icon, label, value, accent }) {
+function StatCard({ icon: Icon, label, value }) {
   return (
-    <div className="rounded-2xl border border-[#173f5f]/10 bg-white p-5 shadow-sm">
-      <div className="flex items-start justify-between">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#173f5f]/55">
-          {label}
-        </p>
-        <span className={`rounded-xl p-2.5 ${accent}`}>
-          {createElement(Icon, { size: 18 })}
-        </span>
+    <div className="group rounded-2xl border border-[#e4e4e7] bg-white p-4.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-[0_6px_18px_rgba(249,115,22,0.12)] sm:p-5">
+      <div className="mb-3 grid h-9 w-9 place-items-center rounded-xl bg-orange-50 text-[#f97316]">
+        {createElement(Icon, { size: 18 })}
       </div>
-      <p className="mt-5 text-3xl font-semibold text-[#173f5f]">{value}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717a]">
+        {label}
+      </p>
+      <p className="mt-1 text-3xl font-semibold tabular-nums tracking-[-0.02em] text-[#111111]">
+        {value}
+      </p>
     </div>
   );
 }
@@ -96,43 +97,43 @@ function RecordDetail({ record, student, onClose }) {
   ].filter(([, entries]) => entries?.some((entry) => entry.activityName));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#08243d]/50 p-0 backdrop-blur-sm sm:items-center sm:p-6">
-      <section className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-[#f8fcff] shadow-2xl sm:rounded-3xl">
-        <div className="sticky top-0 flex items-center justify-between border-b border-[#173f5f]/10 bg-[#f8fcff]/95 px-6 py-5 backdrop-blur">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#111111]/60 p-0 backdrop-blur-sm sm:items-center sm:p-6">
+      <section className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-[#e4e4e7] bg-white shadow-[0_24px_60px_rgba(0,0,0,0.28)] sm:rounded-3xl">
+        <div className="sticky top-0 flex items-center justify-between border-b border-[#e4e4e7] bg-white/95 px-6 py-5 backdrop-blur">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-600">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f97316]">
               Sadhna record
             </p>
-            <h2 className="mt-1 text-2xl font-semibold text-[#173f5f]">
+            <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em] text-[#111111]">
               {getUserName(student)} · {formatDate(record?.date)}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-[#173f5f]/60 transition hover:bg-[#173f5f]/10 hover:text-[#173f5f]"
+            className="cursor-pointer rounded-full border border-[#e4e4e7] bg-[#fafafa] p-2 text-[#71717a] transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#ea580c]"
             aria-label="Close record"
           >
             <X size={20} />
           </button>
         </div>
         <div className="grid gap-4 p-6 sm:grid-cols-2">
-          <div className="rounded-2xl bg-white p-4 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#173f5f]/50">
+          <div className="rounded-2xl border border-[#e4e4e7] bg-[#fafafa] p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
               Score
             </p>
-            <p className="mt-2 text-3xl font-semibold text-orange-600">
+            <p className="mt-2 text-3xl font-semibold tabular-nums text-[#ea580c]">
               {record?.marks?.obtained ?? "—"}
-              <span className="text-base text-[#173f5f]/45">
+              <span className="text-base font-medium text-[#71717a]">
                 {record?.marks ? ` / ${record.marks.maximum}` : ""}
               </span>
             </p>
           </div>
-          <div className="rounded-2xl bg-white p-4 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#173f5f]/50">
+          <div className="rounded-2xl border border-[#e4e4e7] bg-[#fafafa] p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
               Chanting rounds
             </p>
-            <p className="mt-2 text-3xl font-semibold text-[#173f5f]">
+            <p className="mt-2 text-3xl font-semibold tabular-nums text-[#111111]">
               {record?.chantingRounds ?? 0}
             </p>
           </div>
@@ -140,8 +141,8 @@ function RecordDetail({ record, student, onClose }) {
             record.roundDurations.some(
               (r) => Number(r?.minutes) > 0 || Number(r?.seconds) > 0
             ) && (
-              <div className="sm:col-span-2 rounded-2xl bg-white p-4 shadow-sm">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#173f5f]/50">
+              <div className="rounded-2xl border border-[#e4e4e7] bg-[#fafafa] p-4 sm:col-span-2">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
                   Time taken per round
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -157,42 +158,43 @@ function RecordDetail({ record, student, onClose }) {
                     return (
                       <span
                         key={idx}
-                        className="rounded-xl border border-[#173f5f]/10 bg-[#f8fcff] px-2.5 py-1 text-xs font-medium text-[#173f5f]"
+                        className="rounded-full border border-orange-200 bg-white px-3 py-1 text-xs font-medium tabular-nums text-[#111111]"
                       >
-                        R{idx + 1}: {label}
+                        <span className="font-semibold text-[#ea580c]">R{idx + 1}:</span>{" "}
+                        {label}
                       </span>
                     );
                   })}
                 </div>
               </div>
             )}
-          <div className="rounded-2xl bg-white p-4 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#173f5f]/50">
+          <div className="rounded-2xl border border-[#e4e4e7] bg-[#fafafa] p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
               Sleep and wake
             </p>
-            <p className="mt-2 text-sm font-medium text-[#173f5f]">
+            <p className="mt-2 text-sm font-medium text-[#111111]">
               {record?.sleepWake?.wakeUpTime || "—"} wake ·{" "}
               {record?.sleepWake?.sleepTime || "—"} sleep
             </p>
           </div>
-          <div className="rounded-2xl bg-white p-4 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#173f5f]/50">
+          <div className="rounded-2xl border border-[#e4e4e7] bg-[#fafafa] p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
               Morning program
             </p>
-            <p className="mt-2 text-sm font-medium text-[#173f5f]">
+            <p className="mt-2 text-sm font-medium text-[#111111]">
               {record?.morningProgram?.attendance ? "Attended" : "Not attended"} ·{" "}
               {record?.morningProgram?.durationMinutes || 0} minutes
             </p>
           </div>
           {activities.length > 0 && (
-            <div className="sm:col-span-2 rounded-2xl bg-white p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#173f5f]/50">
+            <div className="rounded-2xl border border-[#e4e4e7] bg-[#fafafa] p-4 sm:col-span-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
                 Activities
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {activities.map(([label, entries]) => (
-                  <div key={label} className="text-sm text-[#173f5f]">
-                    <span className="font-semibold">{label}:</span>{" "}
+                  <div key={label} className="text-sm text-[#3f3f46]">
+                    <span className="font-semibold text-[#111111]">{label}:</span>{" "}
                     {entries
                       .filter((entry) => entry.activityName)
                       .map(
@@ -205,8 +207,8 @@ function RecordDetail({ record, student, onClose }) {
               </div>
             </div>
           )}
-          <div className="sm:col-span-2 rounded-2xl bg-white p-4 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#173f5f]/50">
+          <div className="rounded-2xl border border-[#e4e4e7] bg-[#fafafa] p-4 sm:col-span-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
               Other activities
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -214,8 +216,8 @@ function RecordDetail({ record, student, onClose }) {
                 ["Special events", record?.miscellaneous?.specialEvents],
                 ["Other activities", record?.miscellaneous?.otherActivities],
               ].map(([label, entries]) => (
-                <div key={label} className="text-sm text-[#173f5f]">
-                  <span className="font-semibold">{label}:</span>{" "}
+                <div key={label} className="text-sm text-[#3f3f46]">
+                  <span className="font-semibold text-[#111111]">{label}:</span>{" "}
                   {entries?.length
                     ? entries
                         .filter((entry) => entry.activityName)
@@ -227,32 +229,32 @@ function RecordDetail({ record, student, onClose }) {
                     : "—"}
                 </div>
               ))}
-              <div className="text-sm text-[#173f5f]">
-                <span className="font-semibold">Rest:</span>{" "}
+              <div className="text-sm text-[#3f3f46]">
+                <span className="font-semibold text-[#111111]">Rest:</span>{" "}
                 {record?.miscellaneous?.restDurationMinutes || 0} minutes
               </div>
             </div>
           </div>
           {record?.marks?.breakdown && (
-            <div className="sm:col-span-2 rounded-2xl bg-white p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#173f5f]/50">
+            <div className="rounded-2xl border border-[#e4e4e7] bg-[#fafafa] p-4 sm:col-span-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
                 Marks breakdown
               </p>
-              <div className="mt-3 grid grid-cols-2 gap-3 text-sm text-[#173f5f] sm:grid-cols-3">
+              <div className="mt-3 grid grid-cols-2 gap-3 text-sm text-[#3f3f46] sm:grid-cols-3">
                 {Object.entries(record.marks.breakdown).map(([label, value]) => (
                   <div key={label}>
-                    <span className="font-semibold">
+                    <span className="font-semibold text-[#111111]">
                       {label.replace(/([A-Z])/g, " $1")}:
                     </span>{" "}
-                    {value ?? 0}
+                    <span className="tabular-nums">{value ?? 0}</span>
                   </div>
                 ))}
               </div>
             </div>
           )}
           {record?.reflectionNotes && (
-            <div className="sm:col-span-2 rounded-2xl bg-orange-50 p-4 text-sm leading-6 text-[#173f5f]">
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-orange-700">
+            <div className="rounded-2xl border border-orange-200 bg-orange-50/80 p-4 text-sm leading-6 text-[#111111] sm:col-span-2">
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#c2410c]">
                 Reflection
               </p>
               {record.reflectionNotes}
@@ -360,24 +362,31 @@ export default function AdminDashboard() {
 
 
   if (loading) {
-    return <div className="grid min-h-screen place-items-center bg-[#f8fcff] text-[#173f5f]">Loading admin dashboard...</div>;
+    return (
+      <div className="grid min-h-screen place-items-center bg-[#fafafa] font-['Plus_Jakarta_Sans','Poppins',system-ui,sans-serif] text-[#111111]">
+        <div className="flex items-center gap-3 rounded-full border border-[#e4e4e7] bg-white px-5 py-3 text-sm font-medium shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
+          <LoaderCircle size={18} className="animate-spin text-[#f97316]" />
+          Loading admin dashboard...
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(135deg,#edf8ff_0%,#ffffff_48%,#e8f5fb_100%)] lg:flex">
+    <div className="flex min-h-screen flex-col bg-[#fafafa] font-['Plus_Jakarta_Sans','Poppins',system-ui,sans-serif] text-[#111111] lg:flex-row">
       <SideBar />
-    <main className="min-w-0 flex-1 px-4 py-8 text-[#173f5f] sm:px-8 lg:px-12">
+    <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-5 text-[#111111] sm:px-6 lg:px-8 lg:py-6">
       
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-6xl">
        
 
-        {error && <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+        {error && <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</div>}
 
-        <section className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard icon={Users} label="Registered users" value={summary.totalUsers ?? users.length} accent="bg-blue-100 text-blue-700" />
-          <StatCard icon={CheckCircle2} label="Submissions today" value={summary.submissionsToday ?? 0} accent="bg-emerald-100 text-emerald-700" />
-          <StatCard icon={BarChart3} label="Average score" value={summary.averageMarks ?? "—"} accent="bg-orange-100 text-orange-700" />
-          <StatCard icon={Activity} label="Active this week" value={summary.activeThisWeek ?? 0} accent="bg-purple-100 text-purple-700" />
+        <section className="mb-6 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+          <StatCard icon={Users} label="Registered users" value={summary.totalUsers ?? users.length} />
+          <StatCard icon={CheckCircle2} label="Submissions today" value={summary.submissionsToday ?? 0} />
+          <StatCard icon={BarChart3} label="Average score" value={summary.averageMarks ?? "—"} />
+          <StatCard icon={Activity} label="Active this week" value={summary.activeThisWeek ?? 0} />
         </section>
 
         {/* <section className="grid gap-6 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.5fr)]">
@@ -414,16 +423,18 @@ export default function AdminDashboard() {
           </div>
         </section> */}
         
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-[#e4e4e7] bg-white px-4 py-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.05)] sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-orange-600">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f97316]">
               Students
             </p>
-            <h1 className="mt-1 text-2xl font-semibold">Daily Sadhna</h1>
+            <h1 className="mt-0.5 text-xl font-semibold tracking-[-0.02em] text-[#111111]">
+              Daily Sadhna
+            </h1>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <label className="flex items-center gap-2 rounded-xl border border-[#173f5f]/10 bg-white px-3 py-2 text-sm shadow-sm">
-              <CalendarDays size={16} className="text-orange-600" />
+          <div className="flex flex-wrap gap-2.5">
+            <label className="flex items-center gap-2 rounded-xl border border-[#d4d4d8] bg-[#fafafa] px-3 py-2 text-sm text-[#111111] transition focus-within:border-[#f97316] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#f97316]/15 hover:border-[#a1a1aa]">
+              <CalendarDays size={16} className="shrink-0 text-[#f97316]" />
               <input
                 type="date"
                 value={date}
@@ -433,19 +444,19 @@ export default function AdminDashboard() {
                   setDate(nextDate);
                   if (selectedUser) loadRecords(selectedUser, nextDate);
                 }}
-                className="bg-transparent outline-none"
+                className="bg-transparent text-sm font-medium text-[#111111] outline-none"
               />
             </label>
-            <label className="relative block">
+            <label className="relative block flex-1 sm:flex-none">
               <Search
                 size={16}
-                className="absolute left-3 top-3 text-[#173f5f]/45"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#71717a]"
               />
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search students"
-                className="w-56 rounded-xl border border-[#173f5f]/10 bg-white py-2.5 pl-9 pr-3 text-sm shadow-sm outline-none focus:border-orange-400"
+                className="w-full rounded-xl border border-[#d4d4d8] bg-[#fafafa] py-2 pl-9 pr-3 text-sm text-[#111111] outline-none transition placeholder:text-[#71717a] hover:border-[#a1a1aa] focus:border-[#f97316] focus:bg-white focus:ring-4 focus:ring-[#f97316]/15 sm:w-56"
               />
             </label>
           </div>
@@ -466,7 +477,7 @@ export default function AdminDashboard() {
           ))}
         </div>
         {filteredUsers.length === 0 && (
-          <div className="rounded-3xl bg-white px-6 py-16 text-center text-sm text-[#173f5f]/55 shadow-sm">
+          <div className="rounded-3xl border border-dashed border-[#d4d4d8] bg-white px-6 py-16 text-center text-sm text-[#71717a]">
             No students found.
           </div>
         )}
@@ -510,45 +521,55 @@ const ProfileCard = ({ user, date, selected, onClick, onDateSelect }) => {
     <button
       type="button"
       onClick={onClick}
-      className={`group relative min-h-[350px] rounded-3xl border bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-orange-300 hover:shadow-lg lg:grid lg:grid-cols-[minmax(280px,0.8fr)_minmax(520px,1.6fr)] lg:gap-10 lg:p-7 ${
+      className={`group relative cursor-pointer rounded-3xl border bg-white p-5 text-left shadow-[0_1px_3px_rgba(0,0,0,0.05)] transition duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-[0_10px_28px_rgba(249,115,22,0.10)] lg:grid lg:grid-cols-[minmax(260px,0.8fr)_minmax(460px,1.6fr)] lg:gap-8 lg:p-6 ${
         selected
-          ? "border-orange-400 ring-2 ring-orange-200"
-          : "border-[#173f5f]/10"
+          ? "border-[#f97316] ring-2 ring-[#f97316]/20"
+          : "border-[#e4e4e7]"
       }`}
     >
-      <div>
-        <div className="flex items-start justify-between gap-3">
-          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#123b5d] text-sm font-bold text-white">
-            {getInitials(name)}
-          </span>
-          <ChevronRight
-            className="text-[#173f5f]/35 transition group-hover:text-orange-600 lg:hidden"
-            size={20}
-          />
+      <div className="flex flex-col justify-between">
+        <div>
+          <div className="flex items-start justify-between gap-3">
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-[#111111] text-sm font-semibold text-white ring-2 ring-[#f97316]">
+              {getInitials(name)}
+            </span>
+            <ChevronRight
+              className="text-zinc-400 transition group-hover:text-[#f97316] lg:hidden"
+              size={20}
+            />
+          </div>
+          <h2 className="mt-4 truncate text-lg font-semibold tracking-[-0.02em] text-[#111111]">
+            {name}
+          </h2>
+          <p className="mt-0.5 truncate text-sm text-[#71717a]">
+            {user.email || "No email available"}
+          </p>
         </div>
-        <h2 className="mt-5 truncate text-lg font-semibold text-[#173f5f]">
-          {name}
-        </h2>
-        <p className="mt-1 truncate text-sm text-[#173f5f]/55">
-          {user.email || "No email available"}
-        </p>
-        <div className="mt-5 flex items-end justify-between">
+
+        <div className="mt-5 flex items-end justify-between gap-3 border-t border-[#e4e4e7] pt-4">
           <div>
-            <p className="text-xs uppercase tracking-wider text-[#173f5f]/45">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717a]">
               {formatDate(date)}
             </p>
-            <p
-              className={`mt-1 text-sm font-semibold ${
-                record ? "text-emerald-600" : "text-orange-600"
+            <span
+              className={`mt-1.5 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                record
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : "border-orange-200 bg-orange-50 text-[#c2410c]"
               }`}
             >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  record ? "bg-emerald-500" : "bg-[#f97316]"
+                }`}
+              />
               {record ? "Sadhna submitted" : "No submission"}
-            </p>
+            </span>
           </div>
           {record && (
-            <p className="text-2xl font-semibold text-orange-600">
+            <p className="text-2xl font-semibold tabular-nums text-[#ea580c]">
               {record.marks?.obtained ?? "—"}
-              <span className="text-xs text-[#173f5f]/45">
+              <span className="text-xs font-medium text-[#71717a]">
                 {record.marks ? `/${record.marks.maximum}` : ""}
               </span>
             </p>
@@ -560,7 +581,7 @@ const ProfileCard = ({ user, date, selected, onClick, onDateSelect }) => {
         onDateSelect={onDateSelect}
       />
       <ChevronRight
-        className="absolute right-5 top-5 hidden text-[#173f5f]/35 transition group-hover:text-orange-600 lg:block"
+        className="absolute right-5 top-5 hidden text-zinc-400 transition group-hover:text-[#f97316] lg:block"
         size={20}
       />
     </button>
@@ -574,28 +595,35 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
   const chartHeight = height - padding.top - padding.bottom;
   const slotWidth = (width - padding.left - padding.right) / records.length;
   const barWidth = Math.min(42, slotWidth * 0.62);
+  const gradientId = useId();
 
   return (
-    <div className="mt-5 flex min-h-[280px] min-w-0 flex-col rounded-2xl bg-[#f8fcff] px-5 py-4 lg:mt-0">
+    <div className="mt-5 flex min-h-[260px] min-w-0 flex-col rounded-2xl border border-[#e4e4e7] bg-[#fafafa] px-4 py-4 sm:px-5 lg:mt-0">
       <div className="mb-1 flex items-center justify-between">
-        <span className="text-sm font-bold uppercase tracking-[0.16em] text-[#173f5f]/45">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
           Progress · last 7 days
         </span>
-        <span className="text-sm text-[#173f5f]/45">Score / 100</span>
+        <span className="text-xs font-medium text-[#71717a]">Score / 100</span>
       </div>
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="h-[240px] w-full flex-1"
+        className="h-[220px] w-full flex-1"
         role="img"
         aria-label="Bar graph showing progress for the last 7 days"
       >
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fb923c" />
+            <stop offset="100%" stopColor="#ea580c" />
+          </linearGradient>
+        </defs>
         <line
           x1={padding.left}
           y1={padding.top}
           x2={padding.left}
           y2={height - padding.bottom}
-          stroke="#b9d3df"
-          strokeWidth="2"
+          stroke="#d4d4d8"
+          strokeWidth="1.5"
         />
         {[0, 50, 100].map((value) => {
           const y =
@@ -607,7 +635,7 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
                 y1={y}
                 x2={width - padding.right}
                 y2={y}
-                stroke="#d7e8f1"
+                stroke="#e4e4e7"
                 strokeDasharray="4 5"
                 strokeWidth="1"
               />
@@ -615,9 +643,9 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
                 x={padding.left - 6}
                 y={y + 5}
                 textAnchor="end"
-                fontSize="15"
+                fontSize="14"
                 fontWeight="600"
-                fill="#6b7280"
+                fill="#71717a"
               >
                 {value}
               </text>
@@ -647,8 +675,8 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
                 width={barWidth}
                 height={Math.max(barHeight, 2)}
                 rx="7"
-                fill={hasScore ? "#f97316" : "#d7e8f1"}
-                opacity={hasScore ? "0.9" : "0.7"}
+                fill={hasScore ? `url(#${gradientId})` : "#e4e4e7"}
+                opacity={hasScore ? "0.95" : "0.75"}
               >
                 <title>
                   {formatDate(date)}: {hasScore ? `${Math.round(score)}%` : "No submission"}
@@ -657,11 +685,11 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
               {hasScore && (
                 <text
                   x={x + barWidth / 2}
-                  y={Math.max(y - 4, 10)}
+                  y={Math.max(y - 5, 12)}
                   textAnchor="middle"
-                  fontSize="17"
+                  fontSize="15"
                   fontWeight="700"
-                  fill="#123b5d"
+                  fill="#111111"
                 >
                   {Math.round(score)}
                 </text>
@@ -670,9 +698,9 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
                 x={x + barWidth / 2}
                 y={height - 10}
                 textAnchor="middle"
-                fontSize="14"
+                fontSize="13"
                 fontWeight="600"
-                fill="#6b7280"
+                fill="#71717a"
               >
                 {new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
                   weekday: "short",
@@ -702,22 +730,24 @@ const SideBar = () => {
   ];
 
   return (
-    <aside className="relative z-20 flex w-full shrink-0 flex-col justify-between bg-[radial-gradient(circle_at_100%_0%,rgba(255,255,255,0.28),transparent_42%),linear-gradient(180deg,#123b5d,#08243d)] p-5 text-white sm:p-6 lg:sticky lg:top-0 lg:h-screen lg:w-80">
-      <div>
-        <div className="flex items-center gap-3.5 border-b border-white/10 pb-6">
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-orange-400/20 text-orange-200">
-            <ShieldCheck size={23} />
+    <aside className="relative z-20 flex w-full shrink-0 flex-col justify-between border-b border-zinc-800 bg-[#111111] p-5 text-white sm:p-6 lg:sticky lg:top-0 lg:h-screen lg:w-76 lg:border-b-0 lg:border-r">
+      <div className="space-y-5">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-zinc-800 bg-zinc-900/90 p-3.5">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#f97316]/15 text-[#fb923c] ring-2 ring-[#f97316]">
+            <ShieldCheck size={22} />
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-[0.28em] text-orange-300">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#fb923c]">
               Hare Krishna
             </p>
-            <h1 className="mt-1 truncate text-lg font-semibold">Admin portal</h1>
+            <h1 className="truncate text-lg font-semibold tracking-[-0.02em] text-white">
+              Admin portal
+            </h1>
           </div>
         </div>
 
-        <nav aria-label="Admin navigation" className="mt-8 space-y-2">
-          <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
+        <nav aria-label="Admin navigation" className="space-y-2 pt-1">
+          <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
             Workspace
           </p>
           {navItems.map(({ label, to, icon: Icon, end }) => (
@@ -726,31 +756,31 @@ const SideBar = () => {
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition ${
+                `flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
                   isActive
-                    ? "bg-white text-[#123b5d] shadow-sm"
-                    : "text-white/75 hover:bg-white/10 hover:text-white"
+                    ? "m3-shine-btn text-white"
+                    : "border border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:border-[#f97316]/50 hover:bg-zinc-900 hover:text-white"
                 }`
               }
             >
-              {createElement(Icon, { size: 18 })}
+              {createElement(Icon, { size: 17 })}
               {label}
             </NavLink>
           ))}
         </nav>
       </div>
 
-      <div className="mt-8 border-t border-white/10 pt-5">
+      <div className="mt-6 border-t border-zinc-800 pt-4">
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-white/75 transition hover:bg-red-400/15 hover:text-white"
+          className="m3-dark-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-zinc-700 px-4 py-2.5 text-sm font-semibold text-white hover:border-red-400/60"
         >
-          <LogOut size={18} />
+          <LogOut size={16} className="text-[#fb923c]" />
           Sign out
         </button>
-        <p className="mt-5 hidden text-center text-xl text-white/70 lg:block" style={{ fontFamily: "Caveat, cursive" }}>
-          Daily Sadhana Portal
+        <p className="mt-4 hidden text-center text-xs font-medium tracking-wide text-zinc-400 lg:block">
+          IYF Mayapur · Admin Portal
         </p>
       </div>
     </aside>
