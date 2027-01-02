@@ -23,6 +23,7 @@ import AboutHero from "./AboutHero.jsx";
 import WhoWeAre from "./WhoWeAre.jsx";
 import BhagavatamFeature from "../../assets/Bhagavatam.jsx";
 import Japa from "./Japa.jsx";
+import { useCmsContent } from "../../lib/cmsStore";
 
 const lifeImages = [
   "img0.jpg",
@@ -102,6 +103,7 @@ const pathways = [
 ];
 
 export default function Home() {
+  const cms = useCmsContent();
   const dailyQuote = getDailyQuote();
   // const [isOpen, setIsOpen] = useState(true);
   // const [currentIndex, setCurrentIndex] = useState(0);
@@ -132,7 +134,40 @@ export default function Home() {
   return (
     <div className="home-page">
       <AboutHero />
-   
+
+      {cms.announcement?.enabled && cms.announcement?.message && (
+        <div className="bg-[#1f5d42] px-4 py-3 text-white">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 text-sm">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {cms.announcement.badge && (
+                <span className="rounded-full bg-[#f59e0b] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#143d2d]">
+                  {cms.announcement.badge}
+                </span>
+              )}
+              <span>{cms.announcement.message}</span>
+            </div>
+            {cms.announcement.linkLabel && cms.announcement.linkUrl && (
+              /^https?:\/\//i.test(cms.announcement.linkUrl) ? (
+                <a
+                  href={cms.announcement.linkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-bold text-[#fbbf24] underline underline-offset-4 hover:text-amber-200"
+                >
+                  {cms.announcement.linkLabel} <FiArrowUpRight aria-hidden="true" />
+                </a>
+              ) : (
+                <Link
+                  to={cms.announcement.linkUrl}
+                  className="inline-flex items-center gap-1 font-bold text-[#fbbf24] underline underline-offset-4 hover:text-amber-200"
+                >
+                  {cms.announcement.linkLabel} <FiArrowUpRight aria-hidden="true" />
+                </Link>
+              )
+            )}
+          </div>
+        </div>
+      )}
 
       <BhagavatamFeature />
 
@@ -237,10 +272,14 @@ export default function Home() {
           transition={{ duration: 0.5 }}
         >
           <div className="home-cta__content home-shell">
-            <p>Your journey can begin today.</p>
-            <h2>Come as you are.<br />Grow into who you can be.</h2>
-            <Link to="/events" className="home-button home-button--gold">
-              Meet the community <FiArrowUpRight aria-hidden="true" />
+            <p>{cms.home?.ctaEyebrow || "Your journey can begin today."}</p>
+            <h2>
+              {cms.home?.ctaTitleLine1 || "Come as you are."}
+              <br />
+              {cms.home?.ctaTitleLine2 || "Grow into who you can be."}
+            </h2>
+            <Link to={cms.home?.ctaButtonLink || "/events"} className="home-button home-button--gold">
+              {cms.home?.ctaButtonLabel || "Meet the community"} <FiArrowUpRight aria-hidden="true" />
             </Link>
           </div>
         </motion.section>

@@ -1,6 +1,8 @@
 import { createElement, useEffect, useId, useMemo, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { AnimatePresence } from "motion/react";
 import { clearAuthSession, getValidToken } from "./utils/authSession";
+import ConnectMentorModal from "./components/ConnectMentorModal";
 import {
   Activity,
   BarChart3,
@@ -9,15 +11,15 @@ import {
   ChevronRight,
   Clock3,
   LoaderCircle,
-  LogOut,
   Search,
-  ShieldCheck,
   Users,
   X,
 } from "lucide-react";
 
 const API_BASE_URL =
   import.meta.env.VITE_SADHNA_API_URL || "http://localhost:4000";
+
+const SADHANA_MAX_MARKS = 50;
 
 const getToday = () => new Date().toISOString().split("T")[0];
 
@@ -278,6 +280,7 @@ export default function AdminDashboard() {
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [search, setSearch] = useState("");
   const [date, setDate] = useState(getToday());
+  const [showConnectModal, setShowConnectModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -387,8 +390,6 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#fafafa] font-['Plus_Jakarta_Sans','Poppins',system-ui,sans-serif] text-[#111111] lg:flex-row">
-      <SideBar />
     <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-5 text-[#111111] sm:px-6 lg:px-8 lg:py-6">
       
       <div className="mx-auto max-w-6xl">
@@ -473,6 +474,14 @@ export default function AdminDashboard() {
                 className="w-full rounded-xl border border-[#d4d4d8] bg-[#fafafa] py-2 pl-9 pr-3 text-sm text-[#111111] outline-none transition placeholder:text-[#71717a] hover:border-[#a1a1aa] focus:border-[#f97316] focus:bg-white focus:ring-4 focus:ring-[#f97316]/15 sm:w-56"
               />
             </label>
+            <button
+              type="button"
+              onClick={() => setShowConnectModal(true)}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#d4d4d8] bg-[#fafafa] px-3.5 py-2 text-sm font-semibold text-[#111111] transition hover:border-[#f97316]/60 hover:bg-orange-50/40"
+            >
+              <Users size={16} className="shrink-0 text-[#f97316]" />
+              Connect Mentor
+            </button>
           </div>
         </div>
         <div className="grid gap-5">
@@ -503,13 +512,19 @@ export default function AdminDashboard() {
           onClose={() => setSelectedRecord(null)}
         />
       )}
-    </main></div>
+      <AnimatePresence>
+        {showConnectModal && (
+          <ConnectMentorModal onClose={() => setShowConnectModal(false)} />
+        )}
+      </AnimatePresence>
+    </main>
   );
 }
 
 const ProfileCard = ({ user, date, selected, onClick, onDateSelect }) => {
   const record = user.sadhana?.find((sadhanaRecord) => sadhanaRecord.date === date);
   const name = getUserName(user);
+  const maxMarks = SADHANA_MAX_MARKS;
   const graphRecords = Array.from({ length: 7 }, (_, index) => {
     const graphDate = new Date(`${date}T00:00:00`);
     graphDate.setDate(graphDate.getDate() - (6 - index));
@@ -521,13 +536,24 @@ const ProfileCard = ({ user, date, selected, onClick, onDateSelect }) => {
     const dayRecord = user.sadhana?.find(
       (sadhanaRecord) => sadhanaRecord.date === dateKey,
     );
-    const marks = Number(dayRecord?.marks?.obtained);
-    const maximum = Number(dayRecord?.marks?.maximum);
+    const rawMarks = Number(dayRecord?.marks?.obtained);
+    const recordMax = Number(dayRecord?.marks?.maximum);
+    const hasScore =
+      dayRecord?.marks !== undefined &&
+      dayRecord?.marks !== null &&
+      Number.isFinite(rawMarks);
+    const scaledScore = hasScore
+      ? recordMax > 0 && recordMax !== maxMarks
+        ? (rawMarks / recordMax) * maxMarks
+        : rawMarks
+      : 0;
 
     return {
       date: dateKey,
-      score: maximum > 0 && Number.isFinite(marks) ? (marks / maximum) * 100 : 0,
-      hasScore: maximum > 0 && Number.isFinite(marks),
+      score: scaledScore,
+      obtained: hasScore ? rawMarks : null,
+      maximum: recordMax > 0 ? recordMax : maxMarks,
+      hasScore,
     };
   });
 
@@ -592,6 +618,7 @@ const ProfileCard = ({ user, date, selected, onClick, onDateSelect }) => {
       </div>
       <ProfileProgressGraph
         records={graphRecords}
+        maxMarks={maxMarks}
         onDateSelect={onDateSelect}
       />
       <ChevronRight
@@ -602,7 +629,7 @@ const ProfileCard = ({ user, date, selected, onClick, onDateSelect }) => {
   );
 };
 
-const ProfileProgressGraph = ({ records, onDateSelect }) => {
+const ProfileProgressGraph = ({ records, maxMarks = SADHANA_MAX_MARKS, onDateSelect }) => {
   const width = 560;
   const height = 230;
   const padding = { top: 30, right: 16, bottom: 38, left: 48 };
@@ -610,6 +637,13 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
   const slotWidth = (width - padding.left - padding.right) / records.length;
   const barWidth = Math.min(42, slotWidth * 0.62);
   const gradientId = useId();
+  const ticks = [
+    0,
+    Math.round(maxMarks * 0.25),
+    Math.round(maxMarks * 0.5),
+    Math.round(maxMarks * 0.75),
+    maxMarks,
+  ];
 
   return (
     <div className="mt-5 flex min-h-[260px] min-w-0 flex-col rounded-2xl border border-[#e4e4e7] bg-[#fafafa] px-4 py-4 sm:px-5 lg:mt-0">
@@ -617,7 +651,7 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
         <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
           Progress · last 7 days
         </span>
-        <span className="text-xs font-medium text-[#71717a]">Score / 100</span>
+        <span className="text-xs font-medium text-[#71717a]">Score / {maxMarks}</span>
       </div>
       <svg
         viewBox={`0 0 ${width} ${height}`}
@@ -639,9 +673,9 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
           stroke="#d4d4d8"
           strokeWidth="1.5"
         />
-        {[0, 50, 100].map((value) => {
+        {ticks.map((value) => {
           const y =
-            padding.top + chartHeight - (value / 100) * chartHeight;
+            padding.top + chartHeight - (value / maxMarks) * chartHeight;
           return (
             <g key={value}>
               <line
@@ -659,20 +693,22 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
                 textAnchor="end"
                 fontSize="14"
                 fontWeight="600"
-                fill="#71717a"
+                fill="var(--ink-neutral-muted, #71717a)"
               >
                 {value}
               </text>
             </g>
           );
         })}
-        {records.map(({ date, score, hasScore }, index) => {
-          const barHeight = (Math.max(0, Math.min(score, 100)) / 100) * chartHeight;
+        {records.map(({ date, score, obtained, maximum, hasScore }, index) => {
+          const clampedMarks = Math.max(0, Math.min(score, maxMarks));
+          const barHeight = (clampedMarks / maxMarks) * chartHeight;
           const x =
             padding.left +
             index * slotWidth +
             (slotWidth - barWidth) / 2;
           const y = padding.top + chartHeight - barHeight;
+          const displayMarks = Math.round(score * 10) / 10;
 
           return (
               <g
@@ -693,7 +729,12 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
                 opacity={hasScore ? "0.95" : "0.75"}
               >
                 <title>
-                  {formatDate(date)}: {hasScore ? `${Math.round(score)}%` : "No submission"}
+                  {formatDate(date)}:{" "}
+                  {hasScore
+                    ? maximum !== maxMarks
+                      ? `${displayMarks}/${maxMarks} (${obtained}/${maximum})`
+                      : `${displayMarks}/${maxMarks}`
+                    : "No submission"}
                 </title>
               </rect>
               {hasScore && (
@@ -703,9 +744,9 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
                   textAnchor="middle"
                   fontSize="15"
                   fontWeight="700"
-                  fill="#111111"
+                  fill="var(--ink-primary, #111111)"
                 >
-                  {Math.round(score)}
+                  {displayMarks}
                 </text>
               )}
               <text
@@ -714,7 +755,7 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
                 textAnchor="middle"
                 fontSize="13"
                 fontWeight="600"
-                fill="#71717a"
+                fill="var(--ink-neutral-muted, #71717a)"
               >
                 {new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
                   weekday: "short",
@@ -725,76 +766,5 @@ const ProfileProgressGraph = ({ records, onDateSelect }) => {
         })}
       </svg>
     </div>
-  );
-};
-
-const SideBar = () => {
-  const navigate = useNavigate();
-
-  const handleLogout = () => {
-    clearAuthSession();
-    navigate("/login", { replace: true });
-  };
-
-  const navItems = [
-    { label: "Overview", to: "/admin/dashboard", icon: BarChart3, end: true },
-    { label: "Sadhna portal", to: "/sadhna", icon: CalendarDays },
-  ];
-
-  return (
-    <aside className="relative z-20 flex w-full shrink-0 flex-col justify-between border-b border-zinc-800 bg-[#111111] p-5 text-white sm:p-6 lg:sticky lg:top-0 lg:h-screen lg:w-76 lg:border-b-0 lg:border-r">
-      <div className="space-y-5">
-        <div className="flex items-center gap-3.5 rounded-2xl border border-zinc-800 bg-zinc-900/90 p-3.5">
-          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#f97316]/15 text-[#fb923c] ring-2 ring-[#f97316]">
-            <ShieldCheck size={22} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#fb923c]">
-              Hare Krishna
-            </p>
-            <h1 className="truncate text-lg font-semibold tracking-[-0.02em] text-white">
-              Admin portal
-            </h1>
-          </div>
-        </div>
-
-        <nav aria-label="Admin navigation" className="space-y-2 pt-1">
-          <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
-            Workspace
-          </p>
-          {navItems.map(({ label, to, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
-                  isActive
-                    ? "m3-shine-btn text-white"
-                    : "border border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:border-[#f97316]/50 hover:bg-zinc-900 hover:text-white"
-                }`
-              }
-            >
-              {createElement(Icon, { size: 17 })}
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-      </div>
-
-      <div className="mt-6 border-t border-zinc-800 pt-4">
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="m3-dark-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-zinc-700 px-4 py-2.5 text-sm font-semibold text-white hover:border-red-400/60"
-        >
-          <LogOut size={16} className="text-[#fb923c]" />
-          Sign out
-        </button>
-        <p className="mt-4 hidden text-center text-xs font-medium tracking-wide text-zinc-400 lg:block">
-          IYF Mayapur · Admin Portal
-        </p>
-      </div>
-    </aside>
   );
 };

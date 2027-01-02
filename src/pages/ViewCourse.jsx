@@ -399,7 +399,7 @@ export default function ViewCourse() {
                 
                 <div className="flex items-start gap-3 text-sm text-slate-600">
                   <FaAward className="text-indigo-500 mt-0.5 shrink-0" />
-                  <span>Official completion certificate from IYF Mayapur</span>
+                  <span>Official completion certificate from IYF Sridham Mayapur</span>
                 </div>
               </div>
             </div>

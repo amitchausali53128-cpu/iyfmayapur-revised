@@ -7,7 +7,7 @@ const courses = [
     instructor: "John Doe",
     rating: 4.8,
     students: 12450,
-    price: 49,
+    price: 'Free',
     thumbnail: "https://source.unsplash.com/400x300/?coding",
   },
   {
@@ -16,7 +16,7 @@ const courses = [
     instructor: "Jane Smith",
     rating: 4.7,
     students: 9800,
-    price: 59,
+    price: 'Free',
     thumbnail: "https://source.unsplash.com/400x300/?data",
   },
   {
@@ -25,7 +25,7 @@ const courses = [
     instructor: "Alex Lee",
     rating: 4.9,
     students: 7200,
-    price: 39,
+    price: 'Free',
     thumbnail: "https://source.unsplash.com/400x300/?design",
   },
 ];

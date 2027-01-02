@@ -3,6 +3,7 @@ import { cloudinaryAsset } from "../../lib/cloudinary";
 import { NavLink, useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { clearAuthSession, getValidToken } from "../../pages/sadhna/utils/authSession";
+import ThemeToggle from "./ThemeToggle";
 
 const MENU_ITEMS = [
   { name: "Home", path: "/" },
@@ -135,7 +136,8 @@ export default function Navbar() {
         ))}
       </ul>
 
-      <div className="hidden items-center gap-1 sm:flex">
+      <div className="hidden items-center gap-2 sm:flex">
+        <ThemeToggle />
         {isAuthenticated ? (
           <>
             <NavLink
@@ -175,28 +177,31 @@ export default function Navbar() {
       </div>
 
 
-      {/* Mobile Hamburger Button */}
-      <button
-        type="button"
-        aria-label="Toggle Navigation Menu"
-        onClick={() => setMenuOpen((prev) => !prev)}
-        className="sm:hidden relative p-2 text-gray-800 focus:outline-none"
-      >
-        <div className="w-6 h-5 flex flex-col justify-between">
-          <span
-            className={`h-0.5 w-full bg-current rounded transition-transform duration-300 ${menuOpen ? "rotate-45 translate-y-2" : ""
-              }`}
-          />
-          <span
-            className={`h-0.5 w-full bg-current rounded transition-opacity duration-300 ${menuOpen ? "opacity-0" : ""
-              }`}
-          />
-          <span
-            className={`h-0.5 w-full bg-current rounded transition-transform duration-300 ${menuOpen ? "-rotate-45 -translate-y-2" : ""
-              }`}
-          />
-        </div>
-      </button>
+      {/* Mobile Controls */}
+      <div className="flex items-center gap-2 sm:hidden">
+        <ThemeToggle className="h-9 w-9" />
+        <button
+          type="button"
+          aria-label="Toggle Navigation Menu"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          className="relative p-2 text-gray-800 focus:outline-none"
+        >
+          <div className="w-6 h-5 flex flex-col justify-between">
+            <span
+              className={`h-0.5 w-full bg-current rounded transition-transform duration-300 ${menuOpen ? "rotate-45 translate-y-2" : ""
+                }`}
+            />
+            <span
+              className={`h-0.5 w-full bg-current rounded transition-opacity duration-300 ${menuOpen ? "opacity-0" : ""
+                }`}
+            />
+            <span
+              className={`h-0.5 w-full bg-current rounded transition-transform duration-300 ${menuOpen ? "-rotate-45 -translate-y-2" : ""
+                }`}
+            />
+          </div>
+        </button>
+      </div>
 
       {/* Mobile Dropdown Menu */}
       <div

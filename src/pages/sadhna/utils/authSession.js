@@ -16,6 +16,28 @@ export function isTokenValid(token) {
   }
 }
 
+export function getStoredUser() {
+  try {
+    const raw = localStorage.getItem("user");
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function updateStoredUser(patch = {}) {
+  const existing = getStoredUser() || {};
+  const next = { ...existing, ...patch };
+  try {
+    localStorage.setItem("user", JSON.stringify(next));
+  } catch {
+    // Ignore storage errors
+  }
+  window.dispatchEvent(new Event("auth-change"));
+  return next;
+}
+
 export function clearAuthSession() {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
@@ -32,4 +54,25 @@ export function getValidToken() {
   }
 
   return token;
+}
+
+export function getUserRole() {
+  const token = getValidToken();
+  if (!token) return null;
+
+  try {
+    const decoded = jwtDecode(token);
+    if (decoded?.role) {
+      return String(decoded.role).toLowerCase();
+    }
+  } catch {
+    return null;
+  }
+
+  const stored = getStoredUser();
+  return stored?.role ? String(stored.role).toLowerCase() : null;
+}
+
+export function isAdminSession() {
+  return getUserRole() === "admin";
 }

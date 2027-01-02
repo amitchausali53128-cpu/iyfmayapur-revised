@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import {
   getCourseById,
   getCourseProgress,
+  getCurrentUser,
   toggleLessonCompletion,
   getStudentById,
   submitModuleQuiz
@@ -21,7 +22,6 @@ import {
 } from "react-icons/fa";
 
 import useToken from "../hooks/useToken";
-import { jwtDecode } from "jwt-decode";
 
 /**
  * Player Page Component
@@ -57,14 +57,26 @@ export default function Player() {
 
   useEffect(() => {
     async function fetchStudentData() {
-      if (token) {
-        const response = await getStudentById(jwtDecode(token).id);
-        setStudent(response);
+      const currentUser = getCurrentUser();
+      if (!currentUser) {
+        navigate("/login", {
+          state: { from: courseId ? `/lms/player/${courseId}` : "/lms" },
+          replace: true,
+        });
+        return;
+      }
+
+      try {
+        const response = await getStudentById(currentUser.id);
+        setStudent(response || { ...currentUser, enrollments: [] });
+      } catch (err) {
+        console.error("Error loading student profile:", err);
+        setStudent({ ...currentUser, enrollments: [] });
       }
     }
 
     fetchStudentData();
-  }, [token]);
+  }, [token, courseId, navigate]);
 
   // Load course details and enrollment progress on mount/route change
   useEffect(() => {
@@ -86,11 +98,16 @@ export default function Player() {
 
         setCourse(foundCourse);
 
-        const courseinfo = student.enrollments.find(
+        const courseinfo = (student.enrollments || []).find(
           (e) => String(e.courseId) === String(targetId)
-        );
+        ) || {
+          courseId: String(targetId),
+          completedLessons: [],
+          completedQuizzes: [],
+          completed: false,
+        };
 
-        const prog = await getCourseProgress(courseinfo);
+        const prog = await getCourseProgress(courseinfo, foundCourse);
 
         setProgressInfo(prog);
 
@@ -164,12 +181,12 @@ export default function Player() {
       setStudent(refreshedStudent);
 
       const updatedEnrollment =
-        refreshedStudent.enrollments.find(
+        refreshedStudent?.enrollments?.find(
           (enrollment) =>
             String(enrollment.courseId) === String(course._id)
         );
 
-      const prog = await getCourseProgress(updatedEnrollment);
+      const prog = await getCourseProgress(updatedEnrollment, course);
 
       setProgressInfo(prog);
     } catch (err) {
@@ -291,14 +308,15 @@ export default function Player() {
       setStudent(refreshedStudent);
 
       const updatedEnrollment =
-        refreshedStudent.enrollments.find(
+        refreshedStudent?.enrollments?.find(
           (enrollment) =>
             String(enrollment.courseId) ===
             String(course._id)
         );
 
       const prog = await getCourseProgress(
-        updatedEnrollment
+        updatedEnrollment,
+        course
       );
 
       setProgressInfo(prog);

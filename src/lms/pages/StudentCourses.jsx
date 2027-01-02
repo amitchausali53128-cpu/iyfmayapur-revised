@@ -50,7 +50,7 @@ export default function StudentCourses() {
       {/* =====================================================
           HERO
       ====================================================== */}
-      <section className="relative min-h-[72vh] md:min-h-[82vh] w-full overflow-hidden bg-black">
+      <section className="relative min-h-[400px] md:min-h-[460px] w-full overflow-hidden bg-black">
 
         {/* Background Image */}
         <motion.img
@@ -184,7 +184,7 @@ export default function StudentCourses() {
             HERO CONTENT
         ====================================================== */}
 
-        <div className="relative z-10 flex min-h-[72vh] md:min-h-[82vh] items-center">
+        <div className="relative z-10 flex min-h-[400px] md:min-h-[460px] items-center py-12">
 
           <div className="w-full px-6 sm:px-10 md:px-16 lg:px-24">
 
@@ -529,8 +529,8 @@ export default function StudentCourses() {
                 grid-cols-1
                 gap-6
                 sm:grid-cols-2
-                lg:grid-cols-3
-                xl:grid-cols-4
+                lg:grid-cols-2
+                xl:grid-cols-3
               "
             >
               {courses.map((course) => (
@@ -541,8 +541,10 @@ export default function StudentCourses() {
                     <CourseCard
                       imageUrl={course.imgUrl}
                       title={course.title}
-                      price={course.price}
                       courseId={course._id}
+                      category={course.category}
+                      level={course.level}
+                      duration={course.duration}
                     />
 
                   </div>

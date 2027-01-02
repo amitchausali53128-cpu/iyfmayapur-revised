@@ -192,7 +192,7 @@ export default function SadhuChatbot({
     window.requestAnimationFrame(() => scrollToLatest());
 
     try {
-      const res = await sendSadhuChatMessage(trimmed, selectedDate);
+      const res = await sendSadhuChatMessage(trimmed, selectedDate, userName);
       if (Array.isArray(res?.messages)) {
         setMessages(res.messages);
       } else {
@@ -212,8 +212,13 @@ export default function SadhuChatbot({
         setLiveAnnouncement(`Sadhu replied: ${res.reply.slice(0, 140)}`);
       }
 
-      if (res?.didMutateSadhana && onSadhanaUpdated) {
-        await onSadhanaUpdated(res.mutatedDates || []);
+      if (res?.didMutateSadhana) {
+        window.dispatchEvent(
+          new CustomEvent("sadhana-updated", { detail: res.mutatedDates || [] })
+        );
+        if (onSadhanaUpdated) {
+          await onSadhanaUpdated(res.mutatedDates || []);
+        }
       }
 
       window.requestAnimationFrame(() => scrollToLatest());
@@ -312,6 +317,11 @@ export default function SadhuChatbot({
                 Online
               </span>
             </div>
+            {userName && (
+              <p className="truncate text-[11px] text-zinc-400">
+                Chatting with {userName}
+              </p>
+            )}
           </div>
         </div>
 

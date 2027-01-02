@@ -1,22 +1,36 @@
 import { useEffect, useState } from "react";
+import { clearAuthSession, getValidToken } from "../../pages/sadhna/utils/authSession";
 
 export default function useToken() {
-  const [token, setToken] = useState(null);
+  const [token, setToken] = useState(() => getValidToken());
 
   useEffect(() => {
-    const storedToken = localStorage.getItem('token');
-    if (storedToken) {
-      setToken(storedToken);
-    }
+    const syncToken = () => {
+      setToken(getValidToken());
+    };
+
+    window.addEventListener("auth-change", syncToken);
+    window.addEventListener("storage", syncToken);
+    syncToken();
+
+    return () => {
+      window.removeEventListener("auth-change", syncToken);
+      window.removeEventListener("storage", syncToken);
+    };
   }, []);
 
   const saveToken = (newToken) => {
-    localStorage.setItem('token', newToken);
-    setToken(newToken);
+    if (newToken) {
+      localStorage.setItem("token", newToken);
+    } else {
+      localStorage.removeItem("token");
+    }
+    window.dispatchEvent(new Event("auth-change"));
+    setToken(newToken || null);
   };
 
   const removeToken = () => {
-    localStorage.removeItem('token');
+    clearAuthSession();
     setToken(null);
   };
 

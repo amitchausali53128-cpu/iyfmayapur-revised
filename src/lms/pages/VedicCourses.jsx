@@ -50,15 +50,14 @@ export default function VedicCourses() {
             <section
                 className="
                     relative flex
-                    min-h-[560px]
-                    h-[78vh]
-                    md:h-[88vh]
+                    min-h-[400px]
+                    md:min-h-[460px]
                     w-full
                     items-center
                     overflow-hidden
                     bg-black
                     px-5
-                    py-16
+                    py-14
                     text-white
                 "
             >
@@ -625,8 +624,8 @@ export default function VedicCourses() {
                             justify-items-center
                             gap-7
                             sm:grid-cols-2
-                            lg:grid-cols-3
-                            xl:grid-cols-4
+                            lg:grid-cols-2
+                            xl:grid-cols-3
                         "
                     >
                         {isLoading ? (
@@ -745,8 +744,10 @@ export default function VedicCourses() {
                                         <CourseCard
                                             imageUrl={course.imgUrl}
                                             title={course.title}
-                                            price={course.price}
                                             courseId={course._id}
+                                            category={course.category}
+                                            level={course.level}
+                                            duration={course.duration}
                                         />
                                     </motion.div>
                                 </FadeUp>

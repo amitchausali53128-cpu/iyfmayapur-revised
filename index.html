@@ -2,6 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const storedScheme = localStorage.getItem("color-scheme");
+        if (storedScheme === "light" || storedScheme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = storedScheme;
+        }
+      } catch {}
+    </script>
     <link rel="icon" type="image" href="https://res.cloudinary.com/vjclcebe/image/upload/q_auto,f_auto/mayapur/mayapur/logo" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/src/index.css">
@@ -14,6 +23,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+      :root {
+        color-scheme: light dark;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
       #app-boot-loader,
       #app-boot-loader * {
         box-sizing: border-box;
@@ -28,9 +46,9 @@
         justify-content: center;
         padding: 1.5rem;
         background:
-          radial-gradient(circle at 50% 38%, rgba(244, 200, 110, 0.28), transparent 48%),
-          radial-gradient(circle at 20% 80%, rgba(31, 93, 66, 0.08), transparent 42%),
-          #fffdf8;
+          radial-gradient(circle at 50% 38%, light-dark(rgba(244, 200, 110, 0.28), rgba(244, 200, 110, 0.14)), transparent 48%),
+          radial-gradient(circle at 20% 80%, light-dark(rgba(31, 93, 66, 0.08), rgba(78, 192, 149, 0.1)), transparent 42%),
+          light-dark(#fffdf8, #0d1512);
         opacity: 1;
         transition: opacity 0.35s ease-out;
       }
@@ -48,9 +66,11 @@
         width: 100%;
         padding: 2rem 1.5rem;
         border-radius: 1.5rem;
-        border: 1px solid rgba(189, 142, 42, 0.22);
-        background: rgba(255, 253, 248, 0.9);
-        box-shadow: 0 24px 60px rgba(73, 48, 26, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        border: 1px solid light-dark(rgba(189, 142, 42, 0.22), rgba(245, 201, 87, 0.24));
+        background: light-dark(rgba(255, 253, 248, 0.9), rgba(21, 33, 28, 0.92));
+        box-shadow:
+          light-dark(0 24px 60px rgba(73, 48, 26, 0.12), 0 24px 60px rgba(0, 0, 0, 0.45)),
+          inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.06));
       }
       #app-boot-loader .spiritual-loader__emblem {
         position: relative;
@@ -82,11 +102,11 @@
         font-style: italic;
         font-size: clamp(1rem, 3.6vw, 1.18rem);
         line-height: 1.45;
-        color: #6b4e2e;
+        color: light-dark(#6b4e2e, #f5d892);
       }
       #app-boot-loader .spiritual-loader__line {
         margin: 0;
-        color: #7c6855;
+        color: light-dark(#7c6855, #b8c8c0);
         opacity: 0.58;
         animation: boot-mantra-wave 5.6s ease-in-out infinite;
         animation-delay: calc(var(--line-index, 0) * 1.4s);
@@ -98,13 +118,13 @@
         font-weight: 700;
         letter-spacing: 0.22em;
         text-transform: uppercase;
-        color: #1f5d42;
+        color: light-dark(#1f5d42, #52c69b);
       }
       #app-boot-loader .spiritual-loader__status {
         margin: 0.35rem 0 0;
         font-family: "Poppins", system-ui, sans-serif;
         font-size: 0.78rem;
-        color: #7c6855;
+        color: light-dark(#7c6855, #9fb3aa);
       }
       #app-boot-loader .boot-ring {
         position: absolute;
@@ -120,8 +140,8 @@
         to { rotate: 1turn; }
       }
       @keyframes boot-mantra-wave {
-        0%, 36%, 100% { color: #7c6855; opacity: 0.58; transform: scale(1); }
-        14%, 22% { color: #b45309; opacity: 1; transform: scale(1.025); }
+        0%, 36%, 100% { color: light-dark(#7c6855, #9fb3aa); opacity: 0.58; transform: scale(1); }
+        14%, 22% { color: light-dark(#b45309, #f5c957); opacity: 1; transform: scale(1.025); }
       }
       @media (prefers-reduced-motion: reduce) {
         #app-boot-loader .boot-ring {
@@ -132,7 +152,7 @@
           animation: none;
         }
         #app-boot-loader .spiritual-loader__line {
-          color: #5c4328;
+          color: light-dark(#5c4328, #e6d7b8);
           opacity: 0.92;
         }
         #app-boot-loader {

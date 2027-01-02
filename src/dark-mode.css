@@ -1,0 +1,802 @@
+/* ============================================================================
+   IYF Sridham Mayapur — Dark Mode System
+   Uses `<meta name="color-scheme">` + `prefers-color-scheme` + `light-dark()`.
+   No JS is required for system dark mode to work cleanly.
+   ============================================================================ */
+
+:root {
+  color-scheme: light dark;
+
+  --surface-canvas: light-dark(#fffdf8, #0d1512);
+  --surface-warm: light-dark(#fffaf2, #101915);
+  --surface-cream: light-dark(#fffaf0, #111b17);
+  --surface-card: light-dark(#ffffff, #15211c);
+  --surface-alt: light-dark(#edf6ef, #121f1a);
+  --surface-soft: light-dark(#f5faf6, #172620);
+  --surface-neutral: light-dark(#fafafa, #121a17);
+  --surface-input: light-dark(#f9fcf9, #1b2a24);
+  --surface-tint: light-dark(#e8f1eb, #1a2d25);
+  --surface-notice: light-dark(#fff9e9, #252012);
+  --surface-danger: light-dark(#fef2f2, #2b1518);
+
+  --border-subtle: light-dark(#e5eee7, #24362e);
+  --border-default: light-dark(#dce8df, #2c4138);
+  --border-strong: light-dark(#c9d9cd, #3a5449);
+  --border-neutral: light-dark(#e4e4e7, #2a3a33);
+  --border-warm: light-dark(#eadcc5, #383325);
+  --border-notice: light-dark(#e3cd95, #5d4b22);
+
+  --ink-primary: light-dark(#173b38, #eef3ef);
+  --ink-secondary: light-dark(#3f5049, #b9c9c1);
+  --ink-muted: light-dark(#4d5c55, #96aca2);
+  --ink-neutral: light-dark(#111111, #edf2ef);
+  --ink-neutral-muted: light-dark(#71717a, #9fb0a8);
+  --ink-emerald: light-dark(#1f5d42, #52c69b);
+  --ink-emerald-deep: light-dark(#0f5c4b, #5bd1a5);
+  --ink-gold: light-dark(#9e6907, #f5c957);
+  --ink-navy: light-dark(#123047, #cfe2f2);
+  --ink-notice: light-dark(#53411e, #f2d99b);
+
+  accent-color: light-dark(#08745e, #4ec095);
+  scrollbar-color: light-dark(#8ea098, #4b6359) light-dark(#edf3ef, #111b17);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@supports not (scrollbar-color: auto) {
+  :root {
+    scrollbar-width: auto;
+  }
+  :root::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  :root::-webkit-scrollbar-thumb {
+    background: light-dark(#8ea098, #4b6359);
+  }
+  :root::-webkit-scrollbar-track {
+    background: light-dark(#edf3ef, #111b17);
+  }
+}
+
+html,
+body {
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+}
+
+::selection {
+  background-color: light-dark(#f5c957, #1f6b54);
+  color: light-dark(#173b38, #f7fbf8);
+}
+
+/* ── Theme Toggle Button (pure CSS state sync, works before JS hydration) ─── */
+.theme-toggle {
+  border-color: light-dark(rgba(31, 93, 66, 0.22), rgba(245, 201, 87, 0.3));
+  background-color: light-dark(rgba(255, 255, 255, 0.72), rgba(21, 33, 28, 0.8));
+  color: light-dark(#1f5d42, #f5c957);
+}
+
+.theme-toggle:hover {
+  background-color: light-dark(rgba(237, 246, 239, 0.95), rgba(33, 49, 42, 0.95));
+  border-color: light-dark(rgba(31, 93, 66, 0.4), rgba(245, 201, 87, 0.55));
+}
+
+/* Default (light): show moon icon + "Switch to dark mode" label */
+.theme-toggle__sun,
+.theme-toggle__to-light {
+  display: none;
+}
+
+.theme-toggle__moon,
+.theme-toggle__to-dark {
+  display: inline;
+}
+
+/* Explicit dark override */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle__sun,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle__to-light {
+  display: inline;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle__moon,
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle__to-dark {
+  display: none;
+}
+
+/* System dark when not pinned to light */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle__sun,
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle__to-light {
+    display: inline;
+  }
+
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle__moon,
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle__to-dark {
+    display: none;
+  }
+}
+
+/* ── Shared Navbar & Mobile Menu ──────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .site-navbar {
+    background-color: light-dark(rgba(255, 255, 255, 0.94), rgba(13, 21, 18, 0.94));
+    box-shadow: light-dark(0 1px 10px rgba(37, 33, 22, 0.08), 0 1px 12px rgba(0, 0, 0, 0.45));
+  }
+
+  .site-mobile-menu {
+    background-color: light-dark(rgba(255, 255, 255, 0.98), rgba(17, 27, 23, 0.98));
+  }
+}
+
+.site-navbar.bg-white\/20 {
+  background-color: light-dark(rgba(255, 255, 255, 0.72), rgba(13, 21, 18, 0.78));
+  border-bottom: 1px solid light-dark(rgba(31, 93, 66, 0.08), rgba(255, 255, 255, 0.08));
+}
+
+.site-mobile-menu.bg-white\/95 {
+  background-color: light-dark(rgba(255, 255, 255, 0.96), rgba(17, 27, 23, 0.98));
+  border-color: var(--border-subtle);
+}
+
+/* ── Spiritual Loader ─────────────────────────────────────────────────────── */
+.spiritual-loader {
+  background:
+    radial-gradient(circle at 50% 38%, light-dark(rgba(244, 200, 110, 0.24), rgba(244, 200, 110, 0.12)), transparent 46%),
+    radial-gradient(circle at 20% 80%, light-dark(rgba(31, 93, 66, 0.08), rgba(78, 192, 149, 0.1)), transparent 42%),
+    light-dark(rgba(255, 253, 248, 0.94), rgba(13, 21, 18, 0.94));
+}
+
+.spiritual-loader__card {
+  background: light-dark(rgba(255, 253, 248, 0.92), rgba(21, 33, 28, 0.94));
+  border-color: light-dark(rgba(189, 142, 42, 0.22), rgba(245, 201, 87, 0.26));
+  box-shadow:
+    light-dark(0 24px 60px rgba(73, 48, 26, 0.12), 0 24px 60px rgba(0, 0, 0, 0.5)),
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.06));
+}
+
+.spiritual-loader__mantra {
+  color: light-dark(#6b4e2e, #f5d892);
+}
+
+.spiritual-loader__line {
+  color: light-dark(#7c6855, #b8c8c0);
+}
+
+.spiritual-loader__caption {
+  color: var(--ink-emerald);
+}
+
+.spiritual-loader__status {
+  color: light-dark(#7c6855, #9fb3aa);
+}
+
+/* ── Home Page Custom CSS ─────────────────────────────────────────────────── */
+.home-page {
+  color: light-dark(#2d241d, #eef3ef);
+  background:
+    radial-gradient(circle at 2% 26%, light-dark(rgba(218, 157, 57, 0.09), rgba(245, 201, 87, 0.07)), transparent 26rem),
+    var(--surface-canvas);
+}
+
+.home-hero::after {
+  background: var(--surface-canvas);
+}
+
+.home-highlights {
+  border-color: var(--border-warm);
+  background: light-dark(rgba(255, 253, 248, 0.96), rgba(21, 33, 28, 0.96));
+  box-shadow: light-dark(0 18px 50px rgba(73, 48, 26, 0.12), 0 18px 50px rgba(0, 0, 0, 0.45));
+}
+
+.home-highlights > div + div {
+  border-color: var(--border-warm);
+}
+
+.home-highlights strong,
+.home-highlights svg {
+  color: light-dark(#9d6c14, #f5c957);
+}
+
+.home-highlights span {
+  color: light-dark(#6c5c4e, #c5d3cc);
+}
+
+.home-button--dark {
+  color: light-dark(#ffffff, #14221b);
+  background: light-dark(#34241a, #f5c957);
+}
+
+.home-section-title,
+.home-gallery__heading h2,
+.home-quote__heading h2 {
+  color: light-dark(#2d241d, #eef3ef);
+}
+
+.home-intro__reveal p {
+  color: light-dark(#67584b, #c2d0c8);
+}
+
+.home-text-link {
+  color: var(--ink-gold);
+}
+
+.home-pathway-card {
+  border-color: light-dark(#e8dac3, #2a3c34);
+  background: var(--surface-card);
+}
+
+.home-pathway-card:hover {
+  box-shadow: light-dark(0 24px 55px rgba(73, 48, 26, 0.12), 0 24px 55px rgba(0, 0, 0, 0.42));
+}
+
+.home-pathway-card__icon {
+  color: light-dark(#8b611c, #f5c957);
+  background: light-dark(#f8ead0, #2a2415);
+}
+
+.home-pathway-card > p {
+  color: light-dark(#a57118, #f5c957);
+}
+
+.home-pathway-card h3 {
+  color: var(--ink-primary);
+}
+
+.home-pathway-card > span {
+  color: light-dark(#756658, #b8c8c0);
+}
+
+.home-pathway-card a {
+  color: light-dark(#2d241d, #eef3ef);
+}
+
+.home-intro__frame {
+  box-shadow:
+    18px 20px 0 light-dark(#ead5aa, #2a2f22),
+    0 24px 60px light-dark(rgba(78, 53, 30, 0.18), rgba(0, 0, 0, 0.48));
+}
+
+.home-quote-wrap {
+  color: light-dark(#2d241d, #eef3ef);
+  background:
+    radial-gradient(circle at 8% 18%, light-dark(rgba(213, 165, 70, 0.24), rgba(245, 201, 87, 0.1)), transparent 25rem),
+    radial-gradient(circle at 92% 82%, light-dark(rgba(226, 181, 91, 0.2), rgba(78, 192, 149, 0.08)), transparent 28rem),
+    light-dark(
+      linear-gradient(135deg, #fffaf0 0%, #f4e6cd 52%, #fffaf2 100%),
+      linear-gradient(135deg, #101a16 0%, #17231d 52%, #111b17 100%)
+    );
+  border-block-color: light-dark(rgba(176, 132, 48, 0.18), rgba(245, 201, 87, 0.18));
+}
+
+.home-quote__image-wrap {
+  background: light-dark(#f8edda, #18251f);
+  border-color: light-dark(rgba(154, 112, 45, 0.28), rgba(245, 201, 87, 0.26));
+  box-shadow:
+    14px 14px 0 light-dark(rgba(215, 179, 111, 0.32), rgba(245, 201, 87, 0.12)),
+    0 25px 60px light-dark(rgba(91, 61, 25, 0.18), rgba(0, 0, 0, 0.48));
+}
+
+.home-gallery__item {
+  background: light-dark(#eadcc5, #1b2822);
+  box-shadow: light-dark(0 12px 30px rgba(71, 50, 30, 0.1), 0 12px 30px rgba(0, 0, 0, 0.42));
+}
+
+/* ── Infinite Gallery ─────────────────────────────────────────────────────── */
+.infinite-gallery-page {
+  color: var(--ink-primary);
+  background: var(--surface-canvas);
+}
+
+.infinite-gallery-fade--top {
+  background: linear-gradient(to bottom, var(--surface-canvas), transparent);
+}
+
+.infinite-gallery-fade--bottom {
+  background: linear-gradient(to top, var(--surface-canvas), transparent);
+}
+
+/* ── Donation Flow ────────────────────────────────────────────────────────── */
+.donation-page,
+.donation-result-page {
+  color: var(--ink-primary);
+  background: var(--surface-warm);
+}
+
+.donation-story,
+.donation-form,
+.donation-result-card {
+  border-color: light-dark(#eadbc2, #2c3f36);
+  background: var(--surface-card);
+  box-shadow: light-dark(0 24px 70px rgba(66, 42, 25, 0.12), 0 24px 70px rgba(0, 0, 0, 0.45));
+}
+
+.donation-story__body > svg {
+  color: light-dark(#a66f0e, #f5c957);
+}
+
+.donation-story h2,
+.donation-form__heading h2,
+.donation-result-card h1 {
+  color: var(--ink-primary);
+}
+
+.donation-story p,
+.donation-result-card > p:not(.donation-kicker) {
+  color: var(--ink-secondary);
+}
+
+.donation-story__body > span {
+  color: light-dark(#634b1f, #f5d477);
+}
+
+.donation-amounts button {
+  border-color: var(--border-default);
+  color: var(--ink-primary);
+  background: var(--surface-input);
+}
+
+.donation-field > span {
+  color: var(--ink-secondary);
+}
+
+.donation-field input {
+  border-color: var(--border-strong);
+  background: var(--surface-input);
+  color: var(--ink-primary);
+}
+
+.donation-form__note {
+  color: var(--ink-muted);
+}
+
+.donation-receipt-summary {
+  background: var(--surface-soft);
+}
+
+.donation-receipt-summary span {
+  color: var(--ink-secondary);
+}
+
+.donation-receipt-summary strong {
+  color: var(--ink-primary);
+}
+
+/* ── Course Details & Player ──────────────────────────────────────────────── */
+.course-detail-page {
+  color: var(--ink-primary);
+  background: var(--surface-canvas);
+}
+
+.course-learning-card,
+.course-enroll-card {
+  border-color: var(--border-subtle);
+  background: var(--surface-card);
+}
+
+.course-learning-card h2,
+.course-detail-content h2,
+.course-enroll-card__price,
+.course-preview-lesson > span:last-child,
+.course-not-found h1 {
+  color: var(--ink-primary);
+}
+
+.course-learning-points p,
+.course-enroll-card li,
+.course-enroll-card__body > p,
+.course-curriculum-preview > p {
+  color: var(--ink-secondary);
+}
+
+.course-preview-lesson {
+  border-color: var(--border-subtle);
+  background: var(--surface-soft);
+}
+
+/* ── Srila Prabhupada Book Store ──────────────────────────────────────────── */
+.book-store-page {
+  color: var(--ink-primary);
+  background: var(--surface-canvas);
+}
+
+.book-store-benefits,
+.book-card,
+.book-cart-drawer,
+.book-store-empty-search {
+  border-color: var(--border-subtle);
+  background: var(--surface-card);
+}
+
+.book-store-benefits > div + div {
+  border-color: var(--border-subtle);
+}
+
+.book-store-benefits strong,
+.book-collection__header h2,
+.book-card h3,
+.book-card__footer p strong,
+.book-cart-drawer__header p,
+.book-cart-item__info > strong,
+.book-cart-item__bottom > strong,
+.book-cart-summary > div strong,
+.book-cart-empty h3,
+.book-store-empty-search h3 {
+  color: var(--ink-primary);
+}
+
+.book-store-benefits p,
+.book-store-benefits small,
+.book-card__description,
+.book-card__rating span,
+.book-card__footer del,
+.book-cart-item__info > span,
+.book-cart-summary p,
+.book-cart-summary small,
+.book-cart-empty p,
+.book-store-empty-search p {
+  color: var(--ink-secondary);
+}
+
+.book-store-search,
+.book-store-categories button:not(.is-active),
+.book-cart-item,
+.book-quantity {
+  border-color: var(--border-default);
+  background: var(--surface-input);
+  color: var(--ink-primary);
+}
+
+.book-store-search input {
+  color: var(--ink-primary);
+  background: transparent;
+}
+
+/* ── M3 Tonal Button ──────────────────────────────────────────────────────── */
+.m3-tonal-btn {
+  box-shadow:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.08)),
+    0 1px 2px light-dark(rgba(17, 17, 17, 0.05), rgba(0, 0, 0, 0.35));
+}
+
+/* ── LMS Scrollbar ────────────────────────────────────────────────────────── */
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: light-dark(#cbd5e1, #385147);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: light-dark(#94a3b8, #4d6c60);
+}
+
+/* ── Home Srimad Bhagavatam Feature ───────────────────────────────────────── */
+.home-bhagavatam-feature {
+  background: light-dark(#f7efe2, #101a16);
+}
+
+.home-bhagavatam-feature__inner {
+  background: light-dark(
+    linear-gradient(120deg, #fffaf1, #f2dfc1),
+    linear-gradient(120deg, #16221c, #211d15)
+  );
+  border: 1px solid light-dark(transparent, rgba(245, 201, 87, 0.18));
+  box-shadow: light-dark(0 18px 50px rgba(80, 50, 20, 0.12), 0 18px 50px rgba(0, 0, 0, 0.45));
+}
+
+.home-bhagavatam-feature__badge {
+  background: light-dark(rgba(139, 94, 52, 0.09), rgba(245, 201, 87, 0.14));
+  color: light-dark(#8b5e34, #f5c957);
+}
+
+.home-bhagavatam-feature__eyebrow {
+  color: light-dark(#9a6a3a, #f5c957);
+}
+
+.home-bhagavatam-feature__content h2 {
+  color: light-dark(#4a301d, #eef3ef);
+}
+
+.home-bhagavatam-feature__content h2 span {
+  color: light-dark(#9a5d2c, #f5c957);
+}
+
+.home-bhagavatam-feature__content p.text-gray-700 {
+  color: light-dark(#625344, #c5d3cc);
+}
+
+.home-bhagavatam-feature__source {
+  color: light-dark(#8b6b4a, #e2c686) !important;
+}
+
+.home-bhagavatam-feature__contact > span {
+  color: light-dark(#7a684f, #a9bcb2);
+}
+
+.home-bhagavatam-feature__contact a {
+  color: light-dark(#8b5e34, #f5c957);
+}
+
+/* ── Global Tailwind Utility Adaptive Overrides ───────────────────────────────
+   Uses `light-dark()` so light mode remains identical to the original design
+   while dark mode shifts surfaces, borders, and text seamlessly everywhere.
+   Wrapped in `@layer utilities` so explicit component rules and `dark:` classes
+   can still override when needed.
+   ─────────────────────────────────────────────────────────────────────────── */
+@layer utilities {
+  /* Light card / container backgrounds */
+  .bg-white {
+    background-color: var(--surface-card);
+  }
+  .bg-white\/95 {
+    background-color: light-dark(rgba(255, 255, 255, 0.95), rgba(21, 33, 28, 0.95));
+  }
+  .bg-white\/90 {
+    background-color: light-dark(rgba(255, 255, 255, 0.9), rgba(21, 33, 28, 0.9));
+  }
+  .bg-white\/80 {
+    background-color: light-dark(rgba(255, 255, 255, 0.8), rgba(21, 33, 28, 0.82));
+  }
+
+  /* Warm / cream / neutral page backgrounds */
+  .bg-\[\#fffdf8\] {
+    background-color: var(--surface-canvas);
+  }
+  .bg-\[\#fffaf2\] {
+    background-color: var(--surface-warm);
+  }
+  .bg-\[\#fffaf0\],
+  .bg-\[\#faf8f3\],
+  .bg-\[\#faf7f0\],
+  .bg-\[\#f7f3e8\] {
+    background-color: var(--surface-cream);
+  }
+  .bg-\[\#fffcf7\] {
+    background-color: light-dark(#fffcf7, #141f1b);
+  }
+  .bg-\[\#fafafa\],
+  .bg-gray-50,
+  .bg-slate-50,
+  .bg-stone-50,
+  .bg-zinc-50 {
+    background-color: var(--surface-neutral);
+  }
+  .bg-\[\#f4f4f5\],
+  .bg-gray-100,
+  .bg-zinc-100,
+  .bg-stone-100 {
+    background-color: light-dark(#f4f4f5, #1b2722);
+  }
+
+  /* Soft emerald / sage section & input surfaces */
+  .bg-\[\#edf6ef\],
+  .bg-\[\#edf5f0\],
+  .bg-\[\#e8f1eb\],
+  .bg-\[\#f3f7f4\],
+  .bg-\[\#dfeeda\] {
+    background-color: var(--surface-alt);
+  }
+  .bg-\[\#f5faf6\],
+  .bg-\[\#f4f8f4\],
+  .bg-\[\#f5f8f5\],
+  .bg-\[\#f7faf8\],
+  .bg-\[\#f8faf8\],
+  .bg-\[\#fdfefd\],
+  .bg-\[\#f8fcff\] {
+    background-color: var(--surface-soft);
+  }
+  .bg-\[\#f9fcf9\] {
+    background-color: var(--surface-input);
+  }
+  .bg-\[\#e8f5e9\] {
+    background-color: light-dark(#e8f5e9, #153528);
+  }
+  .bg-\[\#e4e4e7\] {
+    background-color: light-dark(#e4e4e7, #25332d);
+  }
+
+  /* Warm notice / amber soft surfaces */
+  .bg-\[\#fff9e9\],
+  .bg-\[\#fff3df\],
+  .bg-\[\#f5ead7\],
+  .bg-amber-50,
+  .bg-orange-50 {
+    background-color: var(--surface-notice);
+  }
+  .bg-red-50 {
+    background-color: var(--surface-danger);
+  }
+
+  /* Hover / focus light background swaps */
+  .hover\:bg-gray-100:hover,
+  .hover\:bg-zinc-50:hover,
+  .hover\:bg-gray-50:hover,
+  .hover\:bg-orange-50:hover,
+  .hover\:bg-amber-50:hover {
+    background-color: light-dark(#f4f4f5, #1e2e27);
+  }
+  .focus\:bg-white:focus {
+    background-color: light-dark(#ffffff, #1d2e27);
+  }
+
+  /* Primary / dark ink text colors */
+  .text-\[\#173b38\],
+  .text-\[\#183e3b\],
+  .text-\[\#143d2d\],
+  .text-\[\#1f2a25\],
+  .text-\[\#252116\],
+  .text-\[\#30261e\],
+  .text-\[\#111111\],
+  .text-\[\#0a0a0f\],
+  .text-gray-900,
+  .text-gray-800,
+  .text-stone-900,
+  .text-stone-800,
+  .text-zinc-900,
+  .text-zinc-800 {
+    color: var(--ink-primary);
+  }
+
+  /* Emerald accent text */
+  .text-\[\#1f5d42\],
+  .text-\[\#234d3a\],
+  .text-\[\#276244\],
+  .text-\[\#16735f\],
+  .text-\[\#0f5c4b\],
+  .text-\[\#08745e\],
+  .text-\[\#125a39\] {
+    color: var(--ink-emerald);
+  }
+
+  /* Navy / blue accent text */
+  .text-\[\#123047\],
+  .text-\[\#173f5f\] {
+    color: var(--ink-navy);
+  }
+
+  /* Secondary & muted text colors */
+  .text-\[\#2f3e38\],
+  .text-\[\#3f5049\],
+  .text-\[\#43534c\],
+  .text-\[\#3f5f50\],
+  .text-\[\#46564f\],
+  .text-\[\#4a5a53\],
+  .text-\[\#587064\],
+  .text-\[\#3f3f46\],
+  .text-\[\#52525b\],
+  .text-gray-700,
+  .text-gray-600,
+  .text-stone-700,
+  .text-stone-600,
+  .text-zinc-700,
+  .text-zinc-600 {
+    color: var(--ink-secondary);
+  }
+  .text-\[\#4d5c55\],
+  .text-\[\#71717a\],
+  .text-\[\#718278\],
+  .text-\[\#8a9991\],
+  .text-gray-500,
+  .text-stone-500,
+  .text-zinc-500 {
+    color: var(--ink-muted);
+  }
+
+  /* Gold / amber / notice text on cards */
+  .text-\[\#9e6907\],
+  .text-\[\#a66f0e\],
+  .text-\[\#b5752a\],
+  .text-\[\#b66d24\],
+  .text-\[\#b86f00\],
+  .text-\[\#8a641e\],
+  .text-\[\#8a6113\] {
+    color: var(--ink-gold);
+  }
+  .text-\[\#53411e\] {
+    color: var(--ink-notice);
+  }
+  .text-red-700 {
+    color: light-dark(#b91c1c, #fca5a5);
+  }
+
+  /* Placeholders */
+  .placeholder\:text-\[\#56645e\]::placeholder,
+  .placeholder\:text-\[\#71717a\]::placeholder {
+    color: light-dark(#56645e, #8fa39a);
+  }
+
+  /* Light borders */
+  .border-\[\#e5eee7\],
+  .border-\[\#e7eee9\],
+  .border-\[\#edf2ee\],
+  .border-\[\#e0e9e3\],
+  .border-\[\#dfe8e2\],
+  .border-\[\#e5ece7\],
+  .border-gray-100,
+  .border-stone-100 {
+    border-color: var(--border-subtle);
+  }
+  .border-\[\#dce8df\],
+  .border-\[\#dfe9e2\],
+  .border-\[\#dce6df\],
+  .border-\[\#dce7df\],
+  .border-\[\#dce9e1\],
+  .border-\[\#e4e4e7\],
+  .border-\[\#f4f4f5\],
+  .border-gray-200,
+  .border-stone-200\/80,
+  .border-stone-200,
+  .border-zinc-200 {
+    border-color: var(--border-default);
+  }
+  .border-\[\#c9d9cd\],
+  .border-\[\#cfdcd4\],
+  .border-\[\#d4d4d8\],
+  .border-\[\#a1a1aa\],
+  .border-gray-300,
+  .border-stone-300 {
+    border-color: var(--border-strong);
+  }
+  .border-\[\#e9dfcd\],
+  .border-\[\#e5dcc9\],
+  .border-\[\#eadfce\],
+  .border-\[\#e3cd95\],
+  .border-amber-200\/80,
+  .border-amber-200 {
+    border-color: var(--border-notice);
+  }
+
+  /* Keep dark legible text on bright amber/gold/yellow CTAs & badges */
+  :is(
+    .bg-\[\#f5c957\],
+    .bg-\[\#f59e0b\],
+    .bg-\[\#fbbf24\],
+    .bg-\[\#f5c978\],
+    .bg-\[\#f2bd54\],
+    .bg-amber-300,
+    .bg-amber-400,
+    .bg-yellow-300,
+    .bg-yellow-400,
+    .bg-orange-400
+  ) {
+    color: #183e3b;
+  }
+  :is(
+    .bg-\[\#f5c957\],
+    .bg-\[\#f59e0b\],
+    .bg-\[\#fbbf24\],
+    .bg-\[\#f5c978\],
+    .bg-\[\#f2bd54\],
+    .bg-amber-300,
+    .bg-amber-400,
+    .bg-yellow-300,
+    .bg-yellow-400,
+    .bg-orange-400
+  ) :is(.text-\[\#183e3b\], .text-\[\#143d2d\], .text-\[\#173b38\], .text-\[\#111111\], .text-black, .text-green-950) {
+    color: #143d2d;
+  }
+  .bg-\[\#f59e0b\].text-white,
+  .bg-\[\#fe9d2c\].text-white,
+  .bg-\[\#f97316\].text-white,
+  .bg-\[\#ea580c\].text-white,
+  .bg-\[\#d97706\].text-white {
+    color: #ffffff;
+  }
+}
+
+/* Smooth theme transition on background/color when toggling (disabled under reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  html,
+  body,
+  .site-navbar,
+  .site-mobile-menu,
+  .home-page,
+  .donation-story,
+  .donation-form {
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+  }
+}

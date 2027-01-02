@@ -1,111 +1,60 @@
 import { IoMdTv } from "react-icons/io"
 import { Link } from "react-router-dom"
+import { ArrowRight, BookOpen } from "lucide-react"
 
-export function CourseCard({ title, imageUrl, courseId, price }) { 
+export function CourseCard({ title, imageUrl, courseId, category, level, duration }) {
+  return (
+    <article className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[#e7eee9] bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#1f5d42]/30 hover:shadow-lg">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#edf5f0]">
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={title}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-[#1f5d42]/40">
+            <BookOpen size={36} />
+          </div>
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+        <span className="absolute right-3 top-3 rounded-full bg-emerald-600/95 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
+          Free
+        </span>
+        {category && (
+          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#1f5d42] shadow-sm">
+            {category}
+          </span>
+        )}
+      </div>
 
-    const imageStyle = {
-        width: '100%',
-        height: '100%',
-        objectFit: 'cover'
-    }
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <h3 className="font-serif text-lg font-bold leading-snug text-[#1f2a25] line-clamp-2 transition-colors group-hover:text-[#1f5d42]">
+          {title}
+        </h3>
 
-    const imageContainerStyle = {
-        position: 'relative',
-        width: '100%',
-        aspectRatio: '16 / 16',
-        overflow: 'hidden',
-        backgroundColor: '#f8fafc'
-    }
+        {(level || duration) && (
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#587064]">
+            {level && <span>{level}</span>}
+            {level && duration && <span aria-hidden="true">•</span>}
+            {duration && <span>{duration}</span>}
+          </div>
+        )}
 
-    const headingStyle = {
-        fontSize: '1.5rem',
-        fontWeight: '600',
-        fontFamily: 'Merryweather, serif',
-        color: '#1a1a1a',
-        margin: '0 0.4rem',
-        lineHeight: '1.4',
-        letterSpacing: '-0.02em'
-    }
-
-    const subtextStyle = {
-        fontSize: '0.95rem',
-        color: '#666',
-        margin: '0 0.3rem',
-        lineHeight: '1.6',
-        fontFamily: 'Open Sans, sans-serif'
-    }
-
-    const buttonStyle = {
-        padding: '0.5rem 1rem',
-        backgroundColor: '#ffffffff',
-        color: '#110404ff',
-        borderRadius: '4px',
-        cursor: 'pointer',
-        marginTop: '0.5rem',
-        width: '100%',
-        boxShadow:' 0px 0px 0px #00000000, 0px 1px 3px #171a1f12',
-        borderColor:' #DEE1E6FF',
-        opacity:'1'
-    }
-
-    const tagStyle = {
-        display: 'inline-block',
-        padding: '0.2rem 0.5rem',
-        backgroundColor: '',
-        borderRadius: '4px',
-        fontSize: '0.9rem',
-        marginBottom: '0.5rem',
-        fontStyle: 'Open Sans, sans-serif',
-        boxShadow:'0 1px 2px #504a4aff',
-        color:'#504a4aff'
-    }
-
-    const priceStyle = {
-        fontSize: '1.05rem',
-        fontWeight: '700',
-        color: '#1a1a1a',
-        margin: '0.5rem 0 0',
-        fontFamily: 'Open Sans, sans-serif'
-    }
-
-    return(
-<div style={{
-    maxWidth:'20rem',
-    // minHeight:'26rem',
-    height:'25rem',
-    textAlign:'center',
-    border:'1px solid #ccc',
-    borderRadius:'15px',
-    padding:'0',
-    boxShadow:'0 2px 5px rgba(0,0,0,0.1)',
-    margin:'0',
-    overflow:'hidden',
-    display:'flex',
-    flexDirection:'column'
-}}>
-    <div style={imageContainerStyle}>
-        <img src={imageUrl} alt="image" style={imageStyle} />
-    </div>
-    <div>
-    {/* <div style={tagStyle}>{level}</div> */}
-    </div>
-    <div style={headingStyle}>{title}</div>
-
-    <div style={priceStyle}>Rs. {price}</div>
-
-    <div style={{
-        marginTop:'auto',
-        padding:'0.5rem'
-    }}>
-
-    {/* <p style={subtextStyle}>{subtitle}</p> */}
-    <Link to={`/lms/course/${courseId}`} style={{textDecoration:'none'}}>
-        <button style={buttonStyle}>View Course</button>
-    </Link>
-    </div>
-
-</div>
-    )
+        <div className="mt-auto pt-4">
+          <Link
+            to={`/lms/course/${courseId}`}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#f3f7f4] px-4 py-2.5 text-sm font-semibold text-[#1f5d42] transition-colors hover:bg-[#1f5d42] hover:text-white"
+          >
+            <span>Start Free Course</span>
+            <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+      </div>
+    </article>
+  )
 }
 
 export function PersonalCourseCard({ title, subtitle, imageUrl, progress }) { 

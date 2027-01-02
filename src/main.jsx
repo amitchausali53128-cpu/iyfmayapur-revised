@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
+import './dark-mode.css';
 import App from './App.jsx';
 import { cloudinaryAsset } from './lib/cloudinary';
 import { installFetchLoader } from './lib/loadingManager';

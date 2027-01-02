@@ -1,12 +1,55 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import {
   getCourses,
+  getCurrentUser,
   saveCourse,
   deleteCourse,
   getStudents,
   saveStudent,
   uploadImageToCloudinary,
 } from "../utils/lmsState";
+import { getValidToken } from "../../pages/sadhna/utils/authSession";
+
+const SADHNA_API_URL = import.meta.env.VITE_SADHNA_API_URL || "http://localhost:4000";
+
+async function fetchSadhnaStudentsFallback() {
+  const token = getValidToken();
+  const currentUser = getCurrentUser();
+  if (!token || !currentUser?.id) return [];
+
+  const response = await fetch(`${SADHNA_API_URL}/api/relations/getStudents`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-skip-loader": "true",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ adminId: currentUser.id }),
+  });
+
+  if (!response.ok) return [];
+  const data = await response.json().catch(() => ({}));
+  const list = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.students)
+      ? data.students
+      : Array.isArray(data?.users)
+        ? data.users
+        : Array.isArray(data?.data)
+          ? data.data
+          : [];
+
+  return list.map((student) => ({
+    ...student,
+    id: student._id || student.id,
+    enrollments: Array.isArray(student.enrollments) ? student.enrollments : [],
+    enrolledCourses:
+      student.enrolledCourses && typeof student.enrolledCourses === "object"
+        ? student.enrolledCourses
+        : {},
+  }));
+}
 
 import {
   FaGraduationCap,
@@ -63,27 +106,64 @@ export default function AdminDashboard() {
   // Student modal states
   const [managingStudent, setManagingStudent] = useState(null);
   const [enrollCourseSelect, setEnrollCourseSelect] = useState("");
+  const [isLoadingData, setIsLoadingData] = useState(true);
+  const [loadIssues, setLoadIssues] = useState([]);
 
   const refreshData = async () => {
-    try {
-      const allCourses = await getCourses();
-      const allUsers = await getStudents();
+    setIsLoadingData(true);
+    const issues = [];
 
-      setCourses(allCourses || []);
+    const [coursesResult, usersResult] = await Promise.allSettled([
+      getCourses(),
+      getStudents(),
+    ]);
 
-      const allStudents = allUsers.filter(
-        (student) => student.role === "user"
+    if (coursesResult.status === "fulfilled") {
+      setCourses(coursesResult.value || []);
+    } else {
+      console.error("Error loading LMS courses:", coursesResult.reason);
+      issues.push(
+        `Courses could not be loaded from LMS backend (${coursesResult.reason?.message || "request failed"}).`
       );
-
-      setStudents(allStudents || []);
-      setImgUrl("");
-    } catch (err) {
-      console.error("Error refreshing admin data:", err);
     }
+
+    if (usersResult.status === "fulfilled") {
+      const allStudents = (usersResult.value || []).filter(
+        (student) => student?.role !== "admin"
+      );
+      setStudents(allStudents);
+    } else {
+      console.error("Error loading LMS users:", usersResult.reason);
+      const fallbackStudents = await fetchSadhnaStudentsFallback().catch(() => []);
+      if (fallbackStudents.length > 0) {
+        setStudents(fallbackStudents);
+        issues.push(
+          "LMS server rejected the Sadhna login token when loading /users — showing your Sadhna students instead. Share the same JWT secret (or move LMS routes to the Sadhna backend) for full LMS user management."
+        );
+      } else {
+        issues.push(
+          `Users could not be loaded from LMS backend (${usersResult.reason?.message || "request failed"}). This usually happens when your Sadhna token isn't accepted by the separate LMS server.`
+        );
+      }
+    }
+
+    setLoadIssues(issues);
+    setImgUrl("");
+    setIsLoadingData(false);
   };
 
   useEffect(() => {
-    refreshData();
+    let active = true;
+    const load = async () => {
+      await Promise.resolve();
+      if (active) {
+        await refreshData();
+      }
+    };
+    load();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Compute stats
@@ -125,7 +205,7 @@ export default function AdminDashboard() {
       category: formData.get("category"),
       description: formData.get("description"),
       longDescription: formData.get("longDescription"),
-      price: formData.get("price"),
+      price: "Free",
       level: formData.get("level"),
       duration: formData.get("duration"),
     };
@@ -436,32 +516,71 @@ export default function AdminDashboard() {
             </p>
           </div>
 
-          <button
-            onClick={() => setEditingCourse("new")}
-            className="
-              bg-[#1f5d42]
-              hover:bg-[#174a34]
-              text-white
-              font-bold
-              py-3
-              px-5
-              rounded-xl
-              shadow-lg
-              shadow-[#1f5d42]/15
-              transition
-              flex
-              items-center
-              justify-center
-              gap-2
-              cursor-pointer
-              self-start
-              md:self-auto
-            "
-          >
-            <FaPlus />
-            Add New Course
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+            <Link
+              to="/admin/dashboard"
+              className="rounded-xl border border-[#dce6df] bg-white px-4 py-2.5 text-sm font-semibold text-[#1f5d42] shadow-xs transition hover:bg-[#edf5f0]"
+            >
+              Sadhna Admin
+            </Link>
+            <Link
+              to="/admin/cms"
+              className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-[#b45309] shadow-xs transition hover:bg-amber-100"
+            >
+              Site CMS
+            </Link>
+            <button
+              onClick={() => setEditingCourse("new")}
+              className="
+                bg-[#1f5d42]
+                hover:bg-[#174a34]
+                text-white
+                font-bold
+                py-2.5
+                px-5
+                rounded-xl
+                shadow-lg
+                shadow-[#1f5d42]/15
+                transition
+                flex
+                items-center
+                justify-center
+                gap-2
+                cursor-pointer
+              "
+            >
+              <FaPlus />
+              Add New Course
+            </button>
+          </div>
         </div>
+
+        {/* Status / Diagnostics Banner */}
+        {loadIssues.length > 0 && (
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950 shadow-xs"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-1">
+                <p className="font-bold">Some admin data could not sync from the LMS server</p>
+                {loadIssues.map((issue) => (
+                  <p key={issue} className="text-xs leading-relaxed text-amber-900/90">
+                    • {issue}
+                  </p>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={refreshData}
+                disabled={isLoadingData}
+                className="shrink-0 cursor-pointer rounded-xl border border-amber-400 bg-white px-3.5 py-1.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100 disabled:opacity-60"
+              >
+                {isLoadingData ? "Retrying..." : "Retry"}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* ==========================================
             TAB NAVIGATION
@@ -817,7 +936,7 @@ function CoursesTab({
             </th>
 
             <th className="pb-4">
-              Price
+              Access
             </th>
 
             <th className="pb-4 text-right">
@@ -887,8 +1006,8 @@ function CoursesTab({
                   {course.level}
                 </td>
 
-                <td className="py-4 font-semibold text-[#234d3a]">
-                  {course.price}
+                <td className="py-4 font-semibold text-emerald-700">
+                  Free
                 </td>
 
                 <td className="py-4 text-right">
@@ -1173,8 +1292,8 @@ function CourseModal({ editingCourse, onClose, onSave, setImgUrl }) {
             />
           </div>
 
-          {/* CATEGORY + PRICE */}
-          <div className="grid grid-cols-2 gap-4">
+          {/* CATEGORY */}
+          <div className="grid grid-cols-1 gap-4">
 
             <div>
               <label className="block text-xs font-bold text-[#587064] uppercase mb-1">
@@ -1189,20 +1308,9 @@ function CourseModal({ editingCourse, onClose, onSave, setImgUrl }) {
                 <option value="Youth">Youth Course</option>
                 <option value="Vedic">Vedic Scripture Course</option>
               </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#587064] uppercase mb-1">
-                Course Price
-              </label>
-
-              <input
-                required
-                type="text"
-                name="price"
-                defaultValue={isNew ? "Free" : editingCourse.price}
-                className="w-full p-2.5 border border-[#dfe9e2] rounded-xl focus:border-[#1f5d42] outline-none text-sm text-[#234d3a]"
-              />
+              <p className="mt-1.5 text-xs text-emerald-700">
+                All courses are automatically published as <strong>Free</strong>.
+              </p>
             </div>
 
           </div>

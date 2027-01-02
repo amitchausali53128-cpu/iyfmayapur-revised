@@ -1,6 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
+@custom-variant dark {
+  &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]) *, :root:has(> head > meta[name="color-scheme"][content="dark"])) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(:has(> head > meta[name="color-scheme"][content="light"])) *, :root:not(:has(> head > meta[name="color-scheme"][content="light"]))) {
+      @slot;
+    }
+  }
+}
+
 /* Material 3 shining primary (orange), dark (black), & tonal buttons */
 .m3-shine-btn {
   position: relative;
@@ -806,13 +817,89 @@
 .donation-layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); align-items: start; gap: 30px; margin-top: -90px; padding-bottom: 120px; }
 .donation-story, .donation-form { border: 1px solid #eadbc2; border-radius: 18px; background: white; box-shadow: 0 24px 70px rgba(66,42,25,.12); }
 .donation-story, .donation-form { contain: layout paint; }
-.donation-story { position: sticky; top: 85px; overflow: hidden; padding: 0 28px 30px; }
-.donation-story__image { height: 235px; margin: 0 -28px 30px; overflow: hidden; }
+.donation-story { position: sticky; top: 85px; overflow: hidden; padding: 0; }
+.donation-story__image { height: 235px; margin: 0; overflow: hidden; }
 .donation-story__image img { width: 100%; height: 100%; object-fit: cover; }
-.donation-story > svg { color: #b17a1d; font-size: 28px; }
+.donation-story__body { padding: 28px 28px 30px; }
+.donation-story__body > svg { color: #a66f0e; font-size: 28px; }
 .donation-story h2 { margin: 17px 0 13px; font-family: Georgia, serif; font-size: 1.75rem; font-weight: 500; line-height: 1.15; }
-.donation-story p { margin: 0; color: #75675a; font-size: .92rem; line-height: 1.65; }
-.donation-story > span { display: flex; align-items: center; gap: 8px; margin-top: 22px; color: #7e622e; font-size: .78rem; font-weight: 750; }
+.donation-story p { margin: 0; color: #4a4036; font-size: .92rem; line-height: 1.65; }
+.donation-story__body > span { display: flex; align-items: center; gap: 8px; margin-top: 22px; color: #634b1f; font-size: .8rem; font-weight: 700; }
+
+/* Progressive image reveal for donation cards */
+.donation-card-media {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.donation-card-media[data-loaded="true"] {
+  grid-template-rows: 1fr;
+}
+.donation-card-media__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.donation-card-media__reveal {
+  opacity: 0;
+  transform: scale(1.08);
+  transform-origin: center;
+  transition:
+    opacity 0.55s ease-out 0.1s,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.05s;
+}
+.donation-card-media[data-loaded="true"] .donation-card-media__reveal {
+  opacity: 1;
+  transform: scale(1);
+}
+.donation-card-media__scrim {
+  opacity: 0;
+  transition: opacity 0.55s ease-out 0.15s;
+}
+.donation-card-media[data-loaded="true"] .donation-card-media__scrim {
+  opacity: 1;
+}
+
+.donation-service-media {
+  opacity: 0;
+  transform: scale(1.08);
+  transform-origin: center;
+  transition:
+    opacity 0.65s ease-out,
+    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.donation-service-media[data-loaded="true"] {
+  opacity: 1;
+  transform: scale(1);
+}
+.donation-service-glow {
+  opacity: 1;
+  transition: opacity 0.55s ease-out;
+}
+.donation-service-glow[data-loaded="true"] {
+  opacity: 0;
+}
+.donation-service-scrim {
+  opacity: 0;
+  transition: opacity 0.55s ease-out 0.08s;
+}
+.donation-service-scrim[data-loaded="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .donation-card-media,
+  .donation-card-media__reveal,
+  .donation-card-media__scrim,
+  .donation-service-media,
+  .donation-service-glow,
+  .donation-service-scrim {
+    transition-duration: 0.15s;
+  }
+  .donation-card-media__reveal,
+  .donation-service-media {
+    transform: none !important;
+  }
+}
 .donation-form { padding: clamp(26px, 5vw, 52px); }
 .donation-form__heading { display: flex; align-items: center; gap: 15px; }
 .donation-form__heading > span { display: grid; flex: none; width: 39px; height: 39px; place-items: center; border-radius: 50%; color: #865d18; background: #f6e8ca; font-weight: 800; }

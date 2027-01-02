@@ -29,12 +29,12 @@ export default function CourseCard({ course }) {
           </span>
         </div>
 
-        {/* Price */}
+        {/* Access */}
         <div className="mt-auto flex items-center justify-between pt-4">
-          <span className="text-xl font-bold text-slate-900">
-            Rs. {course.price}
+          <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-700 border border-emerald-200">
+            Free
           </span>
-          <button className="text-sm bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">
+          <button className="text-sm bg-[#1f5d42] text-white px-4 py-2 rounded-lg hover:bg-[#174a34]">
             View
           </button>
         </div>

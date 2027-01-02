@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { motion } from "motion/react";
 import { Eye, EyeOff, Lock, Mail, LoaderCircle, ArrowRight } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import TempImg from "../../assets/Temple.webp";
 import GoogleSignInButton from "./components/GoogleSignInButton";
 
@@ -18,6 +18,7 @@ const particles = [
 
 export default function Auth() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -38,13 +39,22 @@ export default function Auth() {
         }),
       );
       window.dispatchEvent(new Event("auth-change"));
-      if (data.user.role === "admin") {
+
+      const requestedFrom = location.state?.from;
+      const isSafeRedirect =
+        typeof requestedFrom === "string" &&
+        requestedFrom.startsWith("/") &&
+        !requestedFrom.startsWith("//");
+
+      if (isSafeRedirect) {
+        navigate(requestedFrom, { replace: true });
+      } else if (data.user.role === "admin") {
         navigate("/admin/dashboard", { replace: true });
       } else {
         navigate("/sadhna", { replace: true });
       }
     },
-    [navigate],
+    [navigate, location.state],
   );
 
   const handleSubmit = async (event) => {

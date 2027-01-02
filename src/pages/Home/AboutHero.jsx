@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 
 import TempImg from "../../assets/Temple.webp";
 import { Link } from "react-router-dom";
+import { useCmsContent } from "../../lib/cmsStore";
 
 const decorations = [
   {
@@ -142,6 +143,7 @@ const Decoration = ({ item, index }) => {
 
 const AboutHero = () => {
   const heroRef = useRef(null);
+  const cms = useCmsContent();
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -248,7 +250,7 @@ const AboutHero = () => {
               <p
                 className="text-[9px] font-medium uppercase tracking-[0.18em] text-[#f59e0b] sm:text-xs sm:tracking-[0.28em] md:text-sm"
               >
-                Youth for a Brighter Tomorrow
+                {cms.home?.heroEyebrow || "Youth for a Brighter Tomorrow"}
               </p>
             </motion.div>
 
@@ -341,8 +343,8 @@ const AboutHero = () => {
               }}
               className="max-w-[320px] text-sm font-light leading-relaxed text-white/90 sm:max-w-lg sm:text-base md:max-w-xl md:text-xl lg:text-2xl"
             >
-              Building a generation of kind, conscious and capable leaders for a
-              better world.
+              {cms.home?.heroSubtitle ||
+                "Building a generation of kind, conscious and capable leaders for a better world."}
             </motion.p>
 
             <motion.div
@@ -366,7 +368,7 @@ const AboutHero = () => {
               />
 
               <span className="uppercase tracking-[0.15em] sm:tracking-widest">
-                Inspire • Connect • Serve
+                {cms.home?.heroTagline || "Inspire • Connect • Serve"}
               </span>
             </motion.div>
 

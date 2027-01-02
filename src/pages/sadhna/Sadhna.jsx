@@ -3,9 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { cloudinaryAsset } from "../../lib/cloudinary";
 import ClockPicker from "./components/ClockPicker";
-import SadhuChatbot from "./components/SadhuChatbot";
-import SidebarDrawer from "../../assets/components/SidebarDrawer";
-import { getValidToken } from "./utils/authSession";
+import { getStoredUser, getValidToken } from "./utils/authSession";
 
 import {
   BookOpen,
@@ -37,16 +35,14 @@ import {
   getMarksSummary,
   getSadhanaByDate,
   updateSadhana,
-  getAllAdmins,
-  connectToAdmin,
-  getMyConnectedAdmins,
   getTelegramLink,
   linkTelegramUsername,
   generateTelegramLinkToken,
   unlinkTelegram,
 } from "./services/sadhanaApi";
+import ConnectMentorModal from "./components/ConnectMentorModal";
 
-const defaultAvatar = cloudinaryAsset("avatar.png");
+
 /* ------------------------------------------------------------------ */
 /* Shared tailwind strings (constants, not CSS classes)                */
 /* ------------------------------------------------------------------ */
@@ -68,21 +64,8 @@ const getToday = () =>
   }).format(new Date());
 
 const getStoredUserName = () => {
-  try {
-    const parsed = JSON.parse(localStorage.getItem("user"));
-    return parsed?.name || "User";
-  } catch {
-    return "User";
-  }
-};
-
-const getStoredUserAvatar = () => {
-  try {
-    const parsed = JSON.parse(localStorage.getItem("user"));
-    return parsed?.avatar || defaultAvatar;
-  } catch {
-    return defaultAvatar;
-  }
+  const parsed = getStoredUser();
+  return parsed?.username || parsed?.name || "User";
 };
 
 function createActivityArray(name, duration) {
@@ -148,8 +131,6 @@ export default function Sadhna() {
   const [hasValidSession, setHasValidSession] = useState(() => Boolean(getValidToken()));
   const today = getToday();
   const [selectedDate, setSelectedDate] = useState(today);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const menuButtonRef = useRef(null);
   const mainRef = useRef(null);
 
   const [sadhana, setSadhana] = useState(null);
@@ -173,6 +154,7 @@ export default function Sadhna() {
     const verifySession = () => {
       const valid = Boolean(getValidToken());
       setHasValidSession(valid);
+      setUsername(getStoredUserName());
       if (!valid) {
         navigate("/login", { replace: true });
       }
@@ -298,7 +280,7 @@ export default function Sadhna() {
   const [showConnectModal, setShowConnectModal] = useState(false);
 
   /* ---------------------------- Sadhu Chatbot ---------------------------- */
-  const [showSadhuChat, setShowSadhuChat] = useState(false);
+
 
   const handleSadhuSadhanaUpdated = useCallback(
     async (mutatedDates = []) => {
@@ -326,6 +308,14 @@ export default function Sadhna() {
     },
     [selectedDate]
   );
+
+  useEffect(() => {
+    const onSadhanaUpdated = (event) => {
+      handleSadhuSadhanaUpdated(Array.isArray(event.detail) ? event.detail : []);
+    };
+    window.addEventListener("sadhana-updated", onSadhanaUpdated);
+    return () => window.removeEventListener("sadhana-updated", onSadhanaUpdated);
+  }, [handleSadhuSadhanaUpdated]);
 
   /* ---------------------------- linkTelegram ---------------------------- */
   const [showTelegramModal, setShowTelegramModal] = useState(false);
@@ -543,106 +533,7 @@ export default function Sadhna() {
     sadhana?.marks?.maximum || graphData?.[graphData.length - 1]?.maximumMarks || 50;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#fafafa] font-['Plus_Jakarta_Sans','Poppins',system-ui,sans-serif] text-[#111111] lg:flex-row">
-      {/* ============================ SIDEBAR / MOBILE DRAWER ============================ */}
-      <SidebarDrawer
-        id="sadhna-drawer"
-        open={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        triggerRef={menuButtonRef}
-        mainRef={mainRef}
-        ariaLabel="Sadhana menu"
-        className="relative z-20 flex w-full shrink-0 flex-col justify-between border-r border-zinc-800 bg-[#111111] p-5 pt-14 text-white sm:px-6 sm:pb-6 lg:sticky lg:top-0 lg:h-screen lg:w-76 lg:border-b-0 lg:border-r lg:p-6"
-        closeButtonClassName="border border-zinc-700 bg-zinc-900 text-zinc-200 transition hover:border-[#f97316]/60 hover:text-white"
-      >
-        <div className="relative space-y-5">
-          <div className="flex items-center gap-3.5 rounded-2xl border border-zinc-800 bg-zinc-900/90 p-3.5">
-            <img
-              src={getStoredUserAvatar()}
-              alt={username}
-              referrerPolicy="no-referrer"
-              className="h-12 w-12 rounded-full object-cover ring-2 ring-[#f97316]"
-            />
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#fb923c]">
-                Hare Krishna
-              </p>
-              <h1 className={`${serif} truncate text-lg font-semibold text-white`}>
-                {username}
-              </h1>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-3.5">
-            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
-              Sadhana Date
-            </label>
-            <div className="relative flex items-center">
-              <CalendarDays size={16} className="pointer-events-none absolute left-3 text-[#fb923c]" />
-              <input
-                type="date"
-                value={selectedDate}
-                max={today}
-                onChange={(e) => {
-                  setSelectedDate(e.target.value);
-                  setSidebarOpen(false);
-                }}
-                className="w-full scheme-dark rounded-xl border border-zinc-700 bg-zinc-950 py-2.5 pl-9 pr-3 text-sm font-medium text-white outline-none transition focus:border-[#f97316] focus:ring-4 focus:ring-[#f97316]/20"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2.5 pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                setSidebarOpen(false);
-                setShareStartDate(selectedDate);
-                setShareEndDate(selectedDate);
-                setShowShareModal(true);
-              }}
-              className={`${goldButton} w-full py-2.5!`}
-            >
-              <Share2 size={16} />
-              Share Sadhana Report
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSidebarOpen(false);
-                setShowConnectModal(true);
-              }}
-              className="m3-tonal-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-zinc-700 bg-white px-4 py-2.5 text-sm font-semibold text-[#111111] hover:bg-zinc-100"
-            >
-              <Users size={16} />
-              Connect to a Mentor
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSidebarOpen(false);
-                setShowTelegramModal(true);
-              }}
-              className="m3-dark-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-zinc-700 px-4 py-2.5 text-sm font-semibold text-white hover:border-[#f97316]/60"
-            >
-              <MessageCircle size={16} className="text-[#fb923c]" />
-              <span>{telegramLinked ? "Telegram Linked" : "Link Telegram"}</span>
-              {telegramLinked && (
-                <span className="h-2 w-2 rounded-full bg-[#f97316] shadow-[0_0_8px_rgba(249,115,22,0.9)]" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        <div className="relative mt-6 border-t border-zinc-800 pt-4 text-center">
-          <p className="text-xs font-medium tracking-wide text-zinc-400">
-            IYF Mayapur · Daily Sadhana
-          </p>
-        </div>
-      </SidebarDrawer>
-
+    <div className="min-h-full bg-[#fafafa] font-['Plus_Jakarta_Sans','Poppins',system-ui,sans-serif] text-[#111111]">
       {/* ============================== MAIN ============================= */}
       <main ref={mainRef} className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-6">
         <AnimatePresence>
@@ -670,31 +561,128 @@ export default function Sadhna() {
         </AnimatePresence>
 
         {/* ---------------------- COMPACT TOP HEADER BAR ---------------------- */}
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4e4e7] bg-white px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.05)] sm:px-5">
-          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-3 py-1 text-xs font-semibold text-white">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#f97316]" />
-              {formatDate(selectedDate)}
-            </span>
-            <h2 className={`${serif} truncate text-sm font-semibold text-[#111111] sm:text-base`}>
-              Small steps every day,{" "}
-              <span className="font-medium text-[#71717a]">
-                lead to a bigger you.
+        <header className="mb-6 space-y-3 rounded-2xl border border-[#e4e4e7] bg-white px-4 py-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.05)] sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-3 py-1 text-xs font-semibold text-white">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#f97316]" />
+                {formatDate(selectedDate)}
               </span>
-            </h2>
+              <h2 className={`${serif} truncate text-sm font-semibold text-[#111111] sm:text-base`}>
+                Small steps every day,{" "}
+                <span className="font-medium text-[#71717a]">
+                  lead to a bigger you.
+                </span>
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {sadhana?.marks ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold tabular-nums text-[#c2410c]">
+                  <CheckCircle2 size={13} />
+                  Logged · {sadhana.marks.obtained}/{sadhana.marks.maximum}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e4e7] bg-[#fafafa] px-3 py-1 text-xs font-medium text-[#71717a]">
+                  Not logged yet
+                </span>
+              )}
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {sadhana?.marks ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold tabular-nums text-[#c2410c]">
-                <CheckCircle2 size={13} />
-                Logged · {sadhana.marks.obtained}/{sadhana.marks.maximum}
+          {/* Sadhna Actions — Always One Row (Mobile + Desktop) */}
+          <div className="grid grid-cols-4 gap-2 border-t border-[#f4f4f5] pt-3 sm:gap-3">
+            {/* 1. Sadhana Date */}
+            <label className="group relative flex cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-[#e4e4e7] bg-[#fafafa] px-1.5 py-2.5 text-center transition-all hover:border-[#f97316]/60 hover:bg-white sm:flex-row sm:justify-start sm:gap-3 sm:px-3.5 sm:py-3 sm:text-left">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#f97316] transition group-hover:bg-[#f97316] group-hover:text-white sm:h-11 sm:w-11">
+                <CalendarDays size={18} />
               </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e4e7] bg-[#fafafa] px-3 py-1 text-xs font-medium text-[#71717a]">
-                Not logged yet
+              <span className="min-w-0 sm:flex-1">
+                <span className="hidden text-[10px] font-bold uppercase tracking-[0.12em] text-[#71717a] sm:block">
+                  Sadhana Date
+                </span>
+                <span className="block truncate text-[11px] font-bold text-[#111111] sm:hidden">
+                  Date
+                </span>
+                <input
+                  type="date"
+                  value={selectedDate}
+                  max={today}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  aria-label="Sadhana date"
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0 sm:static sm:mt-0.5 sm:h-auto sm:w-full sm:bg-transparent sm:text-sm sm:font-bold sm:text-[#111111] sm:opacity-100 sm:outline-none"
+                />
               </span>
-            )}
+            </label>
+
+            {/* 2. Share Report */}
+            <button
+              type="button"
+              onClick={() => {
+                setShareStartDate(selectedDate);
+                setShareEndDate(selectedDate);
+                setShowShareModal(true);
+              }}
+              className="group flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#f97316] bg-gradient-to-br from-[#f97316] to-[#ea580c] px-1.5 py-2.5 text-center text-white shadow-[0_8px_22px_rgba(249,115,22,0.22)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(249,115,22,0.32)] active:scale-[0.98] sm:flex-row sm:justify-start sm:gap-3 sm:px-3.5 sm:py-3 sm:text-left"
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/20 text-white sm:h-11 sm:w-11">
+                <Share2 size={18} />
+              </span>
+              <span className="min-w-0 sm:flex-1">
+                <span className="hidden text-[10px] font-bold uppercase tracking-[0.12em] text-orange-100 sm:block">
+                  Export
+                </span>
+                <span className="block truncate text-[11px] font-bold sm:mt-0.5 sm:text-sm">
+                  <span className="sm:hidden">Share</span>
+                  <span className="hidden sm:inline">Share Report</span>
+                </span>
+              </span>
+            </button>
+
+            {/* 3. Connect Mentor */}
+            <button
+              type="button"
+              onClick={() => setShowConnectModal(true)}
+              className="group flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#e4e4e7] bg-white px-1.5 py-2.5 text-center text-[#111111] shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#f97316]/60 hover:bg-orange-50/40 active:scale-[0.98] sm:flex-row sm:justify-start sm:gap-3 sm:px-3.5 sm:py-3 sm:text-left"
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-zinc-100 text-[#111111] transition group-hover:bg-orange-100 group-hover:text-[#ea580c] sm:h-11 sm:w-11">
+                <Users size={18} />
+              </span>
+              <span className="min-w-0 sm:flex-1">
+                <span className="hidden text-[10px] font-bold uppercase tracking-[0.12em] text-[#71717a] sm:block">
+                  Guidance
+                </span>
+                <span className="block truncate text-[11px] font-bold sm:mt-0.5 sm:text-sm">
+                  <span className="sm:hidden">Mentor</span>
+                  <span className="hidden sm:inline">Connect Mentor</span>
+                </span>
+              </span>
+            </button>
+
+            {/* 4. Link Telegram */}
+            <button
+              type="button"
+              onClick={() => setShowTelegramModal(true)}
+              className="group flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-zinc-800 bg-[#111111] px-1.5 py-2.5 text-center text-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#f97316]/60 hover:bg-zinc-900 active:scale-[0.98] sm:flex-row sm:justify-start sm:gap-3 sm:px-3.5 sm:py-3 sm:text-left"
+            >
+              <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-zinc-800 text-[#fb923c] sm:h-11 sm:w-11">
+                <MessageCircle size={18} />
+                {telegramLinked && (
+                  <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#f97316] ring-2 ring-[#111111]" />
+                )}
+              </span>
+              <span className="min-w-0 sm:flex-1">
+                <span className="hidden text-[10px] font-bold uppercase tracking-[0.12em] text-zinc-400 sm:block">
+                  {telegramLinked ? "Connected" : "AI Bot"}
+                </span>
+                <span className="block truncate text-[11px] font-bold sm:mt-0.5 sm:text-sm">
+                  <span className="sm:hidden">Telegram</span>
+                  <span className="hidden sm:inline">
+                    {telegramLinked ? "Telegram Linked" : "Link Telegram"}
+                  </span>
+                </span>
+              </span>
+            </button>
           </div>
         </header>
 
@@ -722,21 +710,8 @@ export default function Sadhna() {
           marks={sadhana?.marks}
         />
 
-        {/* ---------------------- MOBILE FLOATING ACTION BAR ---------------------- */}
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2.5 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
-          <button
-            ref={menuButtonRef}
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={sidebarOpen}
-            aria-controls="sadhna-drawer"
-            className="m3-dark-btn pointer-events-auto inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-zinc-700/80 px-4 py-3 text-[13px] font-semibold text-white shadow-[0_10px_28px_rgba(0,0,0,0.3)] sm:px-5 sm:text-sm"
-          >
-            <Menu size={17} className="text-[#fb923c]" />
-            <span>Menu</span>
-          </button>
-
+        {/* ---------------------- MOBILE FLOATING SUBMIT BUTTON ---------------------- */}
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-center justify-end gap-2.5 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
           <button
             type="submit"
             form="sadhana-form"
@@ -867,8 +842,8 @@ export default function Sadhna() {
       
       <AnimatePresence>
         {showConnectModal && (
-          <ConnectModal setShowConnectModal={setShowConnectModal} />
-          )}
+          <ConnectMentorModal onClose={() => setShowConnectModal(false)} />
+        )}
       </AnimatePresence>
 
       <AnimatePresence>
@@ -883,298 +858,7 @@ export default function Sadhna() {
         )}
       </AnimatePresence>
 
-      {/* Floating Sadhu chat launcher icon button */}
-      <button
-        type="button"
-        onClick={() => setShowSadhuChat((prev) => !prev)}
-        aria-label={showSadhuChat ? "Close chat with Sadhu" : "Chat with Sadhu"}
-        aria-expanded={showSadhuChat}
-        className="fixed bottom-20 right-4 z-40 grid h-14 w-14 cursor-pointer place-items-center rounded-full border border-zinc-800/80 bg-[#111111] text-white shadow-[0_14px_34px_rgba(17,17,17,0.28)] transition duration-200 hover:-translate-y-0.5 hover:border-[#f97316]/60 hover:shadow-[0_18px_40px_rgba(249,115,22,0.32)] active:scale-[0.98] lg:bottom-6 lg:right-6"
-      >
-        <span className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-[#f97316] to-[#ea580c] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_4px_12px_rgba(249,115,22,0.38)]">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            className="h-5 w-5"
-          >
-            <path
-              d="M4 11.5C4 7.358 7.582 4 12 4s8 3.358 8 7.5-3.582 7.5-8 7.5c-1.17 0-2.283-.235-3.287-.658L4.7 19.7a.55.55 0 0 1-.698-.69l1.073-3.255A7.18 7.18 0 0 1 4 11.5Z"
-              fill="currentColor"
-            />
-            <circle cx="9" cy="11.5" r="1.15" fill="#111111" />
-            <circle cx="12" cy="11.5" r="1.15" fill="#111111" />
-            <circle cx="15" cy="11.5" r="1.15" fill="#111111" />
-          </svg>
-          <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-[#111111] bg-emerald-400" />
-        </span>
-      </button>
-
-      <SadhuChatbot
-        open={showSadhuChat}
-        onClose={() => setShowSadhuChat(false)}
-        userName={username}
-        selectedDate={selectedDate}
-        onSadhanaUpdated={handleSadhuSadhanaUpdated}
-      />
     </div>
-  );
-}
-
-function ConnectModal({ setShowConnectModal }) {
-  const [admins, setAdmins] = useState([]);
-  const [connectedAdminIds, setConnectedAdminIds] = useState([]);
-  const [selectedAdminId, setSelectedAdminId] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [connecting, setConnecting] = useState(false);
-  const [error, setError] = useState("");
-  const [connectionMessage, setConnectionMessage] = useState("");
-
-  useEffect(() => {
-    async function getAdminsData() {
-      try {
-        setLoading(true);
-        setError("");
-        let user;
-        try {
-          user = JSON.parse(localStorage.getItem("user"));
-        } catch {
-          user = null;
-        }
-
-        const userId = user?.id || user?._id;
-        if (!userId) {
-          throw new Error("Unable to identify your account. Please log in again.");
-        }
-
-        const [response, connectedResponse] = await Promise.all([
-          getAllAdmins(),
-          getMyConnectedAdmins(userId),
-        ]);
-        const adminList = Array.isArray(response)
-          ? response
-          : Array.isArray(response?.admins)
-            ? response.admins
-            : [];
-        const connectedIds = Array.isArray(connectedResponse)
-          ? connectedResponse
-          : Array.isArray(connectedResponse?.admins)
-            ? connectedResponse.admins
-            : [];
-        setAdmins(adminList);
-        setConnectedAdminIds(
-          connectedIds
-            .map((admin) => admin?._id || admin?.id || admin)
-            .filter(Boolean)
-            .map(String),
-        );
-      } catch (err) {
-        setError(err.message || "Unable to load admins.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    getAdminsData();
-  }, []);
-
-  const connectedAdmins = admins.filter((admin) =>
-    connectedAdminIds.includes(String(admin?._id || admin?.id)),
-  );
-  const availableAdmins = admins.filter(
-    (admin) => !connectedAdminIds.includes(String(admin?._id || admin?.id)),
-  );
-
-  const getAdminName = (admin) =>
-    admin?.name ||
-    [admin?.firstName, admin?.lastName].filter(Boolean).join(" ") ||
-    "Unnamed admin";
-
-  const handleConnect = async () => {
-    if (!selectedAdminId || connecting) return;
-
-    let user;
-    try {
-      user = JSON.parse(localStorage.getItem("user"));
-    } catch {
-      user = null;
-    }
-
-    const userId = user?.id || user?._id;
-    if (!userId) {
-      setConnectionMessage("Unable to identify your account. Please log in again.");
-      return;
-    }
-
-    try {
-      setConnecting(true);
-      setConnectionMessage("");
-      await connectToAdmin(selectedAdminId, [userId]);
-      setConnectionMessage("Connection request sent successfully.");
-      setConnectedAdminIds((currentIds) => [
-        ...currentIds,
-        String(selectedAdminId),
-      ]);
-      setSelectedAdminId("");
-    } catch (err) {
-      setConnectionMessage(err.message || "Unable to connect to this admin.");
-    } finally {
-      setConnecting(false);
-    }
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-center p-4">
-            <motion.button
-              type="button"
-              aria-label="Close share dialog"
-              onClick={() => setShowConnectModal(false)}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-[#071b2c]/70 backdrop-blur-md"
-            />
-
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              initial={{ opacity: 0, y: 20, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 20, scale: 0.97 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-full max-w-md space-y-5 rounded-[28px] border border-[#e4e4e7] bg-white p-7 shadow-[0_24px_60px_rgba(0,0,0,0.28)]"
-            >
-              <button
-                onClick={() => setShowConnectModal(false)}
-                aria-label="Close"
-                className="absolute right-4 top-4 grid h-9 w-9 cursor-pointer place-items-center rounded-full text-[#71717a] transition hover:bg-[#f4f4f5] hover:text-[#111111]"
-              >
-                <X size={18} />
-              </button>
-
-              <div className="text-center">
-                <div className="mx-auto mb-2 grid h-11 w-11 place-items-center rounded-2xl bg-[#111111] text-[#fb923c]">
-                  <Users size={20} />
-                </div>
-                <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ea580c]">
-                  Connect
-                </p>
-                <h3 className={`${serif} text-2xl font-semibold text-[#111111]`}>
-                  Select Mentor
-                </h3>
-              </div>
-
-              <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
-                {loading && (
-                  <div className="flex items-center justify-center gap-2 py-8 text-sm text-[#71717a]">
-                    <LoaderCircle size={18} className="animate-spin text-[#f97316]" />
-                    Loading mentors...
-                  </div>
-                )}
-
-                {!loading && error && (
-                  <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center text-sm text-red-700">
-                    {error}
-                  </p>
-                )}
-
-                {!loading && !error && connectedAdmins.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
-                      Current mentors
-                    </p>
-                    {connectedAdmins.map((admin) => (
-                      <div
-                        key={admin?._id || admin?.id}
-                        className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3"
-                      >
-                        <span className="grid h-5 w-5 place-items-center rounded-full bg-emerald-600 text-xs text-white">
-                          ✓
-                        </span>
-                        <span className="text-sm font-medium text-[#111111]">
-                          {getAdminName(admin)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {!loading && !error && availableAdmins.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="px-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#71717a]">
-                      Connect with another mentor
-                    </p>
-                    {availableAdmins.map((admin) => {
-                      const adminId = admin?._id || admin?.id;
-                      const isSelected =
-                        String(selectedAdminId) === String(adminId);
-
-                      if (!adminId) return null;
-
-                      return (
-                        <label
-                          key={adminId}
-                          className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition ${
-                            isSelected
-                              ? "border-[#f97316] bg-orange-50 shadow-xs"
-                              : "border-[#e4e4e7] hover:border-[#f97316]/50 hover:bg-[#fafafa]"
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name="connect-admin"
-                            value={adminId}
-                            checked={isSelected}
-                            onChange={() => setSelectedAdminId(adminId)}
-                            className="h-4 w-4 accent-[#f97316]"
-                          />
-                          <span className="text-sm font-medium text-[#111111]">
-                            {getAdminName(admin)}
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {!loading && !error && admins.length === 0 && (
-                  <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">
-                    No admins are available right now.
-                  </p>
-                )}
-              </div>
-
-
-              <div className="flex items-center justify-end gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowConnectModal(false)}
-                  className="rounded-full border border-slate-900/15 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleConnect}
-                  type="button"
-                  disabled={!selectedAdminId || loading || connecting}
-                  className={`${goldButton} px-6! py-2.5!`}
-                >
-                  {connecting ? "Connecting..." : "Connect"}
-                </button>
-              </div>
-              {connectionMessage && (
-                <p
-                  className={`text-center text-sm ${
-                    connectionMessage.includes("successfully")
-                      ? "text-emerald-700"
-                      : "text-red-600"
-                  }`}
-                >
-                  {connectionMessage}
-                </p>
-              )}
-            </motion.div>
-          </div>
   );
 }
 

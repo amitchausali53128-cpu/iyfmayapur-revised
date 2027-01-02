@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { FiArrowLeft, FiCalendar, FiCheck, FiClock, FiMapPin, FiUsers, FiAward } from 'react-icons/fi'
-import { getEventBySlug } from '../data/events.js'
+import { useCmsContent } from '../lib/cmsStore.js'
 import PuriCampGallery from '../assets/components/PuriCampGallery.jsx'
 
 function getResponseUrl(url) {
@@ -10,7 +10,8 @@ function getResponseUrl(url) {
 
 export default function EventDetails() {
   const { eventSlug } = useParams()
-  const event = getEventBySlug(eventSlug)
+  const cms = useCmsContent()
+  const event = cms.events.find((item) => item.slug === eventSlug)
   const formRef = useRef(null)
   const [status, setStatus] = useState('idle')
   const [configurationError, setConfigurationError] = useState(false)
@@ -144,6 +145,25 @@ export default function EventDetails() {
                 className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-900 border border-amber-300/80 py-3 text-sm font-bold transition"
               >
                 View Highlights Below
+              </a>
+            </div>
+          ) : !activeGoogleForm && event.registrationUrl ? (
+            <div className="py-6 text-center">
+              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#dfeeda] text-2xl text-[#276244]">
+                <FiCalendar />
+              </span>
+              <p className="mt-5 text-sm font-bold uppercase tracking-[0.2em] text-[#b66d24]">Registration Open</p>
+              <h2 className="mt-2 text-2xl font-black font-serif">{event.title}</h2>
+              {event.contribution && (
+                <p className="mt-2 text-sm font-semibold text-stone-700">Donation: {event.contribution}</p>
+              )}
+              <a
+                href={event.registrationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 flex w-full items-center justify-center rounded-xl bg-[#276244] px-5 py-3.5 font-extrabold text-white shadow-lg shadow-[#276244]/15 transition hover:bg-[#1d5037]"
+              >
+                Register Now
               </a>
             </div>
           ) : !activeGoogleForm ? (

@@ -1,25 +1,25 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
+  getCurrentUser,
   getStudentById,
   getCourseById,
   deleteUser,
   getCourseProgress,
 } from "../utils/lmsState";
+import { clearAuthSession } from "../../pages/sadhna/utils/authSession";
+import UsernameEditor from "../../assets/components/UsernameEditor";
 
 import {
   FaGraduationCap,
   FaAward,
   FaBookOpen,
   FaCalendarAlt,
-  FaUser,
   FaEnvelope,
   FaCertificate,
   FaPrint,
   FaTimes,
 } from "react-icons/fa";
-
-import { jwtDecode } from "jwt-decode";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -33,25 +33,19 @@ export default function Dashboard() {
   useEffect(() => {
     async function loadDashboardData() {
       try {
-        const token = localStorage.getItem("token");
+        const currentUser = getCurrentUser();
 
-        if (!token) {
-          navigate("/lms/login", { replace: true });
+        if (!currentUser) {
+          navigate("/login", { state: { from: "/lms/dashboard" }, replace: true });
           return;
         }
 
-        const decoded = jwtDecode(token);
-        const id = decoded?.id;
+        const id = currentUser.id;
 
-        if (!id) {
-          navigate("/lms/login", { replace: true });
-          return;
-        }
-
-        // Fetch active student profile
+        // Fetch active student profile (automatically falls back to Sadhna profile)
         const activeStudent = await getStudentById(id).catch((e) => {
           console.error("Error fetching student:", e);
-          return null;
+          return { ...currentUser, enrollments: [] };
         });
 
         setStudent(activeStudent);
@@ -68,7 +62,8 @@ export default function Dashboard() {
             ).catch(() => null);
 
             const progressInfo = await getCourseProgress(
-              enrollment
+              enrollment,
+              courseData
             ).catch(() => null);
 
             return {
@@ -103,6 +98,22 @@ export default function Dashboard() {
 
     loadDashboardData();
   }, [navigate]);
+
+  useEffect(() => {
+    const syncUser = () => {
+      const currentUser = getCurrentUser();
+      if (!currentUser?.name) return;
+      setStudent((prev) =>
+        prev ? { ...prev, name: currentUser.name, username: currentUser.name } : prev
+      );
+    };
+    window.addEventListener("auth-change", syncUser);
+    window.addEventListener("storage", syncUser);
+    return () => {
+      window.removeEventListener("auth-change", syncUser);
+      window.removeEventListener("storage", syncUser);
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -188,7 +199,14 @@ export default function Dashboard() {
               PROFILE SIDEBAR
           ==================================================== */}
           <div className="md:col-span-1">
-            <ProfileCard student={student} />
+            <ProfileCard
+              student={student}
+              onNameUpdated={(nextName) =>
+                setStudent((prev) =>
+                  prev ? { ...prev, name: nextName, username: nextName } : prev
+                )
+              }
+            />
           </div>
 
           {/* ===================================================
@@ -341,7 +359,7 @@ export default function Dashboard() {
 // PROFILE CARD
 // ============================================================
 
-function ProfileCard({ student }) {
+function ProfileCard({ student, onNameUpdated }) {
   const name = student?.name || "Student";
   const email = student?.email || "student@iyf.com";
   const studentId = student?.id || "stud1";
@@ -371,18 +389,17 @@ function ProfileCard({ student }) {
     }
 
     try {
-      const token = localStorage.getItem("token");
+      const currentUser = getCurrentUser();
+      if (!currentUser?.id) return;
 
-      const userId = jwtDecode(token).id;
-
-      const response = await deleteUser(userId);
+      const response = await deleteUser(currentUser.id);
 
       if (response.ok) {
         alert("Your account has been deleted successfully.");
 
-        localStorage.removeItem("token");
+        clearAuthSession();
 
-        window.location.href = "/register";
+        window.location.href = "/";
       } else {
         alert(`Failed to delete account: ${response}`);
       }
@@ -433,11 +450,15 @@ function ProfileCard({ student }) {
       </div>
 
       {/* Name */}
-      <h3 className="text-lg font-bold text-[#1f5d42] flex items-center gap-1.5 justify-center">
-        <FaUser className="text-xs text-[#8a9991]" />
-
-        {name}
-      </h3>
+      <div className="w-full">
+        <UsernameEditor
+          value={name}
+          onSaved={onNameUpdated}
+          theme="light"
+          align="center"
+          textClassName="text-lg font-bold text-[#1f5d42]"
+        />
+      </div>
 
       {/* Email */}
       <p className="text-xs text-[#718278] flex items-center gap-1.5 justify-center mt-1 break-all">
@@ -936,7 +957,7 @@ function CertificateModal({
             </div>
 
 
-            {/* Director */}
+            {/* Issuer */}
             <div className="text-center">
 
               <div
@@ -952,11 +973,11 @@ function CertificateModal({
                   opacity-80
                 "
               >
-                Sundar Gopal Das
+                IYF Sridham Mayapur
               </div>
 
               <span className="border-t border-[#8a641e]/40 pt-1.5 block text-[10px] text-[#a07020] uppercase font-semibold">
-                Director, IYF Mayapur
+                Issued by
               </span>
             </div>
           </div>

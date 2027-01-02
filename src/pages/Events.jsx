@@ -2,10 +2,12 @@ import { useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { FiCalendar, FiMapPin, FiImage, FiCheck, FiArrowRight, FiClock } from 'react-icons/fi'
 import { motion, AnimatePresence } from 'motion/react'
-import { events } from '../data/events.js'
+import { useCmsContent } from '../lib/cmsStore.js'
 import PuriCampGallery from '../assets/components/PuriCampGallery.jsx'
 
 export default function Events() {
+  const cms = useCmsContent()
+  const events = cms.events
   // Default selected event is Puri Camp so its photos are displayed when selected
   const [selectedSlug, setSelectedSlug] = useState('alumni-camp-jagannath-puri-2026')
   const detailsRef = useRef(null)
